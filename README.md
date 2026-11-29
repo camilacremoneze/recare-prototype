@@ -14,7 +14,7 @@ The prototype guides the tester through three tasks so the session is consistent
 2. **Get a repair quote** — scan, confirm the item, describe the damage, see the quote.
 3. **Find cost, time and what to send** — open the brand route and read the details.
 
-The shell shows one task at a time with a progress dot row. The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
+The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 
 At the end, the tester answers **“Would you continue with a repair?”** and the feedback form. Feedback is saved in `localStorage` on the tester device; use **Facilitator → Download feedback (N)** to export a JSON file after each session. If `FORM_URL` is set, the Google Form replaces the built-in form and results land in Google Sheets instead.
 

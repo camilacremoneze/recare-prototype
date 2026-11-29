@@ -95,7 +95,7 @@ const SCREENS = {
     note: 'Flow complete. Answer the last question.',
     hotspots: [
       { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Close' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair', primary: true },
+      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair' },
       { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'home', label: 'Back to home' }
     ]
   }
@@ -106,18 +106,21 @@ const ORDER = ['home', 'scan', 'confirm', 'describe', 'repair', 'brand', 'local'
 const TASKS = [
   {
     title: 'Understand the app',
+    short: 'Understand',
     desc: 'Look at the home screen. In your own words, what do you think this app does?',
     hint: 'Start by tapping “Scan care label”.',
     screens: ['scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'request']
   },
   {
     title: 'Get a repair quote',
+    short: 'Quote',
     desc: 'Scan the label, check the item, describe the damage, then see the quote.',
     hint: 'Scan → “Looks right” → “See repair options”.',
     screens: ['repair', 'brand', 'local', 'request']
   },
   {
     title: 'Find cost, time and what to send',
+    short: 'Details',
     desc: 'Open the brand route and find the cost, the turnaround, and what to send.',
     hint: 'On the quote screen, tap “See brand route”.',
     screens: ['brand', 'local', 'request']
@@ -146,9 +149,9 @@ const feedbackEmpty = document.getElementById('feedback-empty');
 const feedbackStatus = document.getElementById('feedback-status');
 const taskTitle = document.getElementById('task-title');
 const taskDesc = document.getElementById('task-desc');
-const taskKicker = document.getElementById('task-kicker');
-const taskDots = document.getElementById('task-dots');
+const taskProgress = document.getElementById('task-progress');
 const taskHintBtn = document.getElementById('task-hint-btn');
+const taskbar = document.getElementById('taskbar');
 const moderator = document.getElementById('moderator');
 
 let current = 'home';
@@ -197,7 +200,7 @@ function render(id) {
   const data = SCREENS[id];
   screen.src = window.__IMAGES__[id] || '';
   screen.alt = data.alt;
-  pageIndex.textContent = data.step;
+  pageIndex.textContent = 'Screen';
   pageName.textContent = data.label;
   mockNote.textContent = data.note;
   hotspotLayer.innerHTML = '';
@@ -213,6 +216,12 @@ function render(id) {
     button.setAttribute('aria-label', hotspot.label || 'Prototype action');
     button.title = hotspot.label || '';
     if (hotspot.text) button.textContent = hotspot.text;
+    if (hotspot.primary) {
+      const tag = document.createElement('span');
+      tag.className = 'next-tag';
+      tag.textContent = 'Next';
+      button.appendChild(tag);
+    }
     button.addEventListener('click', event => {
       markTapped(button, event);
       handleHotspot(hotspot);
@@ -264,37 +273,47 @@ function completeTasksFor(id) {
   while (taskIndex < TASKS.length && TASKS[taskIndex].screens.includes(id)) {
     taskIndex += 1;
     advanced = true;
-    showToast(`Task ${taskIndex} complete ✓`);
   }
   if (advanced) {
     updateTaskbar();
+    flashTaskbar();
     if (taskIndex >= TASKS.length) {
       setTimeout(() => {
         if (current === 'request') maybeAskDecision();
-        else showToast('All tasks complete. Finish the flow to continue.');
       }, 900);
     }
   }
 }
 
+function flashTaskbar() {
+  taskbar.classList.remove('flash');
+  void taskbar.offsetWidth;
+  taskbar.classList.add('flash');
+}
+
 function updateTaskbar() {
   const total = TASKS.length;
   const done = taskIndex >= total;
-  taskKicker.innerHTML = done
-    ? 'All tasks complete'
-    : `Task <strong>${taskIndex + 1}</strong> of <span>${total}</span>`;
   taskTitle.textContent = done ? 'One last question' : TASKS[taskIndex].title;
   taskDesc.textContent = done
     ? 'Would you continue with a repair? Finish the flow to answer.'
     : TASKS[taskIndex].desc;
   taskHintBtn.hidden = done;
 
-  taskDots.innerHTML = '';
-  for (let i = 0; i < total; i += 1) {
-    const dot = document.createElement('span');
-    dot.className = 'task-dot' + (i < taskIndex ? ' done' : '') + (i === taskIndex && !done ? ' current' : '');
-    taskDots.appendChild(dot);
-  }
+  taskProgress.innerHTML = '';
+  TASKS.forEach((task, i) => {
+    if (i > 0) {
+      const line = document.createElement('span');
+      line.className = 'task-line' + (i <= taskIndex ? ' done' : '');
+      taskProgress.appendChild(line);
+    }
+    const step = document.createElement('span');
+    step.className = 'task-step'
+      + (i < taskIndex ? ' done' : '')
+      + (i === taskIndex && !done ? ' current' : '');
+    step.innerHTML = `<span class="task-mark">${i < taskIndex ? '✓' : ''}</span>${task.short}`;
+    taskProgress.appendChild(step);
+  });
 }
 
 function maybeAskDecision() {

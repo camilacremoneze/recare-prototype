@@ -22,12 +22,11 @@
 
   <section id="taskbar" class="taskbar" aria-live="polite">
     <div class="task-main">
-      <p class="task-kicker"><span id="task-kicker">Task <strong id="task-num">1</strong> of <span id="task-total">3</span></span></p>
+      <div id="task-progress" class="task-progress" aria-hidden="true"></div>
       <h2 id="task-title">Understand the app</h2>
       <p id="task-desc">Look at the home screen. In your own words, what do you think this app does?</p>
     </div>
     <div class="task-side">
-      <div id="task-dots" class="task-dots" aria-hidden="true"></div>
       <button id="task-hint-btn" class="mini-btn" type="button">Need a hint?</button>
     </div>
   </section>
@@ -77,13 +76,14 @@
       <p class="eyebrow">Repair Finder · clickable prototype</p>
       <h2 id="intro-title">Your jacket needs a repair</h2>
       <p class="modal-note">The seam on your Patagonia Nano Puff is coming apart. Use the app the way you would if this happened to you. Everything is simulated.</p>
-      <ol class="intro-list">
-        <li>Look around and tell us what you think the app does.</li>
-        <li>Scan the care label, check the item, describe the damage, and see the quote.</li>
+      <ul class="intro-list">
+        <li>Say out loud what you think the app does.</li>
+        <li>Scan the label, check the item, describe the damage, and see the quote.</li>
         <li>Find the cost, the turnaround, and what to send.</li>
-      </ol>
-      <p class="intro-foot">3 short tasks · about 4 minutes · no account needed</p>
-      <button id="intro-start" class="primary-btn" type="button">Start task 1</button>
+      </ul>
+      <p class="intro-legend"><span class="legend-swatch"></span><span>Dashed areas can be tapped. The orange <strong>Next</strong> tag shows the suggested step.</span></p>
+      <p class="intro-foot">About 4 minutes · no account needed</p>
+      <button id="intro-start" class="primary-btn" type="button">Start</button>
     </div>
   </div>
 

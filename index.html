@@ -816,6 +816,177 @@ body.hints-on .hotspot.primary {
   }
 }
 
+/* ---------- Clearer affordances ---------- */
+
+.hotspot {
+  border: 1.5px dashed rgba(31, 61, 51, .26);
+  background: rgba(255, 255, 255, .03);
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  border-color: rgba(31, 61, 51, .6);
+  background: rgba(255, 255, 255, .2);
+  outline: none;
+}
+
+.hotspot.primary {
+  border: 2px dashed var(--orange);
+  background: rgba(255, 246, 238, .14);
+  animation: next-pulse 1.5s ease-in-out 0s 3;
+}
+
+@keyframes next-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 90, 50, 0); }
+  50% { box-shadow: 0 0 0 7px rgba(168, 90, 50, .16); }
+}
+
+.next-tag {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font: 700 8px Arial, Helvetica, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(168, 90, 50, .3);
+}
+
+.task-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.task-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font: 700 9px Arial, Helvetica, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.task-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  font-size: 8px;
+  line-height: 1;
+  background: transparent;
+}
+
+.task-step.current { color: var(--ink); }
+
+.task-step.current .task-mark {
+  border-color: var(--orange);
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(168, 90, 50, .18);
+}
+
+.task-step.done { color: var(--ink); }
+
+.task-step.done .task-mark {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.task-line {
+  width: 14px;
+  height: 1.5px;
+  background: var(--line);
+}
+
+.task-line.done { background: var(--ink); }
+
+.intro-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 8px 10px;
+  border: 1px dashed rgba(168, 90, 50, .5);
+  border-radius: 10px;
+  background: rgba(255, 246, 238, .55);
+  color: #35463d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.legend-swatch {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  border: 2px dashed var(--orange);
+  border-radius: 4px;
+}
+
+/* ---------- Cleaner tap affordances ---------- */
+
+.hotspot {
+  border: 1.5px dashed transparent;
+  background: transparent;
+  animation: hotspot-reveal .9s ease-out 0s 1 both;
+}
+
+.hotspot::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(168, 90, 50, .6);
+}
+
+.hotspot.primary::before { display: none; }
+
+@keyframes hotspot-reveal {
+  0% { border-color: rgba(168, 90, 50, .7); background: rgba(255, 246, 238, .35); }
+  60% { border-color: rgba(168, 90, 50, .3); background: rgba(255, 246, 238, .12); }
+  100% { border-color: transparent; background: transparent; }
+}
+
+.hotspot.primary {
+  border: 2px dashed var(--orange);
+  background: rgba(255, 246, 238, .14);
+  animation: next-pulse 1.5s ease-in-out 0s 3;
+}
+
+body.hints-on .hotspot {
+  animation: none;
+  border-color: rgba(168, 90, 50, .65);
+  background: rgba(255, 246, 238, .16);
+}
+
+.toast {
+  top: 6.5%;
+  bottom: auto;
+}
+
+.hint-bubble { top: 15%; }
+
+.taskbar.flash {
+  animation: task-flash .9s ease-out;
+}
+
+@keyframes task-flash {
+  0% { box-shadow: 0 0 0 0 rgba(31, 61, 51, .3); border-color: rgba(31, 61, 51, .45); }
+  100% { box-shadow: 0 8px 24px rgba(31, 61, 51, .08); border-color: rgba(31, 61, 51, .16); }
+}
+
   </style>
 </head>
 <body class="hints-off">
@@ -829,12 +1000,11 @@ body.hints-on .hotspot.primary {
 
   <section id="taskbar" class="taskbar" aria-live="polite">
     <div class="task-main">
-      <p class="task-kicker"><span id="task-kicker">Task <strong id="task-num">1</strong> of <span id="task-total">3</span></span></p>
+      <div id="task-progress" class="task-progress" aria-hidden="true"></div>
       <h2 id="task-title">Understand the app</h2>
       <p id="task-desc">Look at the home screen. In your own words, what do you think this app does?</p>
     </div>
     <div class="task-side">
-      <div id="task-dots" class="task-dots" aria-hidden="true"></div>
       <button id="task-hint-btn" class="mini-btn" type="button">Need a hint?</button>
     </div>
   </section>
@@ -884,13 +1054,14 @@ body.hints-on .hotspot.primary {
       <p class="eyebrow">Repair Finder · clickable prototype</p>
       <h2 id="intro-title">Your jacket needs a repair</h2>
       <p class="modal-note">The seam on your Patagonia Nano Puff is coming apart. Use the app the way you would if this happened to you. Everything is simulated.</p>
-      <ol class="intro-list">
-        <li>Look around and tell us what you think the app does.</li>
-        <li>Scan the care label, check the item, describe the damage, and see the quote.</li>
+      <ul class="intro-list">
+        <li>Say out loud what you think the app does.</li>
+        <li>Scan the label, check the item, describe the damage, and see the quote.</li>
         <li>Find the cost, the turnaround, and what to send.</li>
-      </ol>
-      <p class="intro-foot">3 short tasks · about 4 minutes · no account needed</p>
-      <button id="intro-start" class="primary-btn" type="button">Start task 1</button>
+      </ul>
+      <p class="intro-legend"><span class="legend-swatch"></span><span>Dashed areas can be tapped. The orange <strong>Next</strong> tag shows the suggested step.</span></p>
+      <p class="intro-foot">About 4 minutes · no account needed</p>
+      <button id="intro-start" class="primary-btn" type="button">Start</button>
     </div>
   </div>
 
@@ -1074,7 +1245,7 @@ const SCREENS = {
     note: 'Flow complete. Answer the last question.',
     hotspots: [
       { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Close' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair', primary: true },
+      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair' },
       { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'home', label: 'Back to home' }
     ]
   }
@@ -1085,18 +1256,21 @@ const ORDER = ['home', 'scan', 'confirm', 'describe', 'repair', 'brand', 'local'
 const TASKS = [
   {
     title: 'Understand the app',
+    short: 'Understand',
     desc: 'Look at the home screen. In your own words, what do you think this app does?',
     hint: 'Start by tapping “Scan care label”.',
     screens: ['scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'request']
   },
   {
     title: 'Get a repair quote',
+    short: 'Quote',
     desc: 'Scan the label, check the item, describe the damage, then see the quote.',
     hint: 'Scan → “Looks right” → “See repair options”.',
     screens: ['repair', 'brand', 'local', 'request']
   },
   {
     title: 'Find cost, time and what to send',
+    short: 'Details',
     desc: 'Open the brand route and find the cost, the turnaround, and what to send.',
     hint: 'On the quote screen, tap “See brand route”.',
     screens: ['brand', 'local', 'request']
@@ -1125,9 +1299,9 @@ const feedbackEmpty = document.getElementById('feedback-empty');
 const feedbackStatus = document.getElementById('feedback-status');
 const taskTitle = document.getElementById('task-title');
 const taskDesc = document.getElementById('task-desc');
-const taskKicker = document.getElementById('task-kicker');
-const taskDots = document.getElementById('task-dots');
+const taskProgress = document.getElementById('task-progress');
 const taskHintBtn = document.getElementById('task-hint-btn');
+const taskbar = document.getElementById('taskbar');
 const moderator = document.getElementById('moderator');
 
 let current = 'home';
@@ -1176,7 +1350,7 @@ function render(id) {
   const data = SCREENS[id];
   screen.src = window.__IMAGES__[id] || '';
   screen.alt = data.alt;
-  pageIndex.textContent = data.step;
+  pageIndex.textContent = 'Screen';
   pageName.textContent = data.label;
   mockNote.textContent = data.note;
   hotspotLayer.innerHTML = '';
@@ -1192,6 +1366,12 @@ function render(id) {
     button.setAttribute('aria-label', hotspot.label || 'Prototype action');
     button.title = hotspot.label || '';
     if (hotspot.text) button.textContent = hotspot.text;
+    if (hotspot.primary) {
+      const tag = document.createElement('span');
+      tag.className = 'next-tag';
+      tag.textContent = 'Next';
+      button.appendChild(tag);
+    }
     button.addEventListener('click', event => {
       markTapped(button, event);
       handleHotspot(hotspot);
@@ -1243,37 +1423,47 @@ function completeTasksFor(id) {
   while (taskIndex < TASKS.length && TASKS[taskIndex].screens.includes(id)) {
     taskIndex += 1;
     advanced = true;
-    showToast(`Task ${taskIndex} complete ✓`);
   }
   if (advanced) {
     updateTaskbar();
+    flashTaskbar();
     if (taskIndex >= TASKS.length) {
       setTimeout(() => {
         if (current === 'request') maybeAskDecision();
-        else showToast('All tasks complete. Finish the flow to continue.');
       }, 900);
     }
   }
 }
 
+function flashTaskbar() {
+  taskbar.classList.remove('flash');
+  void taskbar.offsetWidth;
+  taskbar.classList.add('flash');
+}
+
 function updateTaskbar() {
   const total = TASKS.length;
   const done = taskIndex >= total;
-  taskKicker.innerHTML = done
-    ? 'All tasks complete'
-    : `Task <strong>${taskIndex + 1}</strong> of <span>${total}</span>`;
   taskTitle.textContent = done ? 'One last question' : TASKS[taskIndex].title;
   taskDesc.textContent = done
     ? 'Would you continue with a repair? Finish the flow to answer.'
     : TASKS[taskIndex].desc;
   taskHintBtn.hidden = done;
 
-  taskDots.innerHTML = '';
-  for (let i = 0; i < total; i += 1) {
-    const dot = document.createElement('span');
-    dot.className = 'task-dot' + (i < taskIndex ? ' done' : '') + (i === taskIndex && !done ? ' current' : '');
-    taskDots.appendChild(dot);
-  }
+  taskProgress.innerHTML = '';
+  TASKS.forEach((task, i) => {
+    if (i > 0) {
+      const line = document.createElement('span');
+      line.className = 'task-line' + (i <= taskIndex ? ' done' : '');
+      taskProgress.appendChild(line);
+    }
+    const step = document.createElement('span');
+    step.className = 'task-step'
+      + (i < taskIndex ? ' done' : '')
+      + (i === taskIndex && !done ? ' current' : '');
+    step.innerHTML = `<span class="task-mark">${i < taskIndex ? '✓' : ''}</span>${task.short}`;
+    taskProgress.appendChild(step);
+  });
 }
 
 function maybeAskDecision() {
