@@ -11,9 +11,6 @@ SCREEN_FILES = {
     "scan": "2_scan.png",
     "confirm": "3_confirm.png",
     "describe": "4_describe.png",
-    "repair": "5_repair.png",
-    "brand": "6_brand.png",
-    "local": "7_local.png",
     "request": "8_request.png",
 }
 

@@ -126,6 +126,54 @@ const SCREENS = {
     html: true,
     hotspots: []
   },
+  'alt-repair-cafe': {
+    label: 'Repair café',
+    step: 'Alternative',
+    alt: 'Repair café option',
+    note: 'A community workshop with tools and volunteers.',
+    html: true,
+    hotspots: []
+  },
+  'alt-care-guide': {
+    label: 'Repair guide',
+    step: 'Alternative',
+    alt: 'Care and repair guide option',
+    note: 'A guided seam repair you can try at home.',
+    html: true,
+    hotspots: []
+  },
+  'alt-creative-reuse': {
+    label: 'Creative reuse',
+    step: 'Alternative',
+    alt: 'Creative reuse option',
+    note: 'Repurpose, resell or donate instead of replacing.',
+    html: true,
+    hotspots: []
+  },
+  'alt-notify': {
+    label: 'Notify me',
+    step: 'Alternative',
+    alt: 'Notify me option',
+    note: 'Get a message when a repair option opens.',
+    html: true,
+    hotspots: []
+  },
+  'alt-widen': {
+    label: 'Widen search',
+    step: 'Alternative',
+    alt: 'Widen the local search option',
+    note: 'Look further than 5 km for a repairer.',
+    html: true,
+    hotspots: []
+  },
+  'alt-partner': {
+    label: 'Approved partner',
+    step: 'Alternative',
+    alt: 'Approved repair partner option',
+    note: 'Find a brand-approved specialist.',
+    html: true,
+    hotspots: []
+  },
   request: {
     label: 'Request sent',
     step: 'Complete',
@@ -139,7 +187,7 @@ const SCREENS = {
   }
 };
 
-const ORDER = ['home', 'scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'alt-brand', 'alt-local', 'alt-none', 'alt-noquote', 'request'];
+const ORDER = ['home', 'scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'alt-brand', 'alt-local', 'alt-none', 'alt-noquote', 'alt-repair-cafe', 'alt-care-guide', 'alt-creative-reuse', 'alt-notify', 'alt-widen', 'alt-partner', 'request'];
 
 const TASKS = [
   {
@@ -212,6 +260,7 @@ let brandOption = 'mailin';
 let localShop = 'stitch';
 let localFilter = 'All';
 let scenario = 'happy';
+let altChoice = 'alt-repair-cafe';
 
 const BRAND_OPTIONS = [
   { id: 'mailin', name: 'Mail-in repair', sub: 'Send it to Patagonia', detail: '€25–40 · 3–4 weeks', cost: '€25–40', time: '3–4 weeks', note: 'Brand confirms' },
@@ -224,6 +273,45 @@ const LOCAL_SHOPS = [
   { id: 'alpine', name: 'Alpine Repairs', tag: 'Technical', meta: '2.4 km · Technical outerwear · 4.7★', price: 'from €35', time: '1 week' },
   { id: 'menders', name: 'The Menders', tag: 'Seam', meta: '3.1 km · Seam repair · 4.6★', price: 'from €28', time: '2 weeks' }
 ];
+
+const ALT_DETAILS = {
+  'alt-repair-cafe': {
+    title: 'Repair café',
+    pill: 'Community',
+    text: 'A community workshop with tools and volunteers who help you fix things.',
+    steps: ['Find a repair café near you', 'Bring the jacket and any parts', 'Fix it together, usually free or low cost']
+  },
+  'alt-care-guide': {
+    title: 'Care & repair guide',
+    pill: 'At home',
+    text: 'A step-by-step guide to a basic seam repair at home.',
+    steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the guided stitch pattern']
+  },
+  'alt-creative-reuse': {
+    title: 'Creative reuse',
+    pill: 'Reuse',
+    text: 'Keep the jacket in use by repurposing, reselling or donating it instead of replacing it.',
+    steps: ['Take a photo and note the condition', 'Try a resale or swap app', 'Donate to a local clothing scheme']
+  },
+  'alt-notify': {
+    title: 'Notify me',
+    pill: 'Alerts',
+    text: 'Get a message when a repair option opens for this item.',
+    steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens']
+  },
+  'alt-widen': {
+    title: 'Widen the search',
+    pill: 'Search',
+    text: 'Look further than 5 km for a repairer who handles technical fabrics.',
+    steps: ['Search up to 25 km', 'Check nearby cities', 'Contact shops directly if needed']
+  },
+  'alt-partner': {
+    title: 'Approved partner',
+    pill: 'Partner',
+    text: 'Look for a brand-approved specialist for this repair.',
+    steps: ['Ask the brand for a partner', 'Check the partner’s repair service', 'Request a quote']
+  }
+};
 
 const SCENARIOS = {
   happy: {
@@ -413,6 +501,7 @@ function renderHtmlScreen(id, root) {
   else if (id === 'alt-local') renderAltLocal(root);
   else if (id === 'alt-none') renderAltNone(root);
   else if (id === 'alt-noquote') renderAltNoquote(root);
+  else if (ALT_DETAILS[id]) renderAltDetail(root, id);
 }
 
 function routeState(route) {
@@ -456,10 +545,27 @@ function suggestionCard(title, text) {
   return `<div class="suggestion"><strong>${title}</strong><small>${text}</small></div>`;
 }
 
-function altFrame(root, { title, lede, suggestions, cta, pill }) {
-  const secondary = cta.to !== 'repair'
-    ? '<button class="cta-link" data-act="back-to-repair">Back to repair options</button>'
-    : '';
+function altOptionFromDetail(id) {
+  const detail = ALT_DETAILS[id];
+  return { id, title: detail.title, text: detail.text };
+}
+
+function altOptionButton(option, selected) {
+  return `<button class="option-card${selected ? ' selected' : ''}" data-alt="${option.id}" role="radio" aria-checked="${selected}">`
+    + '<span class="option-mark" aria-hidden="true"></span>'
+    + `<span class="option-main"><strong>${option.title}</strong><small>${option.text}</small></span>`
+    + '</button>';
+}
+
+function altFrame(root, { title, lede, options, pill }) {
+  if (!options.length) return;
+  let selected = options.find(item => item.id === altChoice);
+  if (!selected) {
+    selected = options[0];
+    altChoice = selected.id;
+  }
+  const ctaLabel = selected.cta || `Open ${selected.title}`;
+
   root.innerHTML = `
     ${statusBarHtml()}
     <header class="app-head">
@@ -470,17 +576,73 @@ function altFrame(root, { title, lede, suggestions, cta, pill }) {
     <div class="app-body">
       <h1>${lede.heading}</h1>
       <p class="lede">${lede.text}</p>
-      <div class="option-list">${suggestions}</div>
+      <div class="option-list" role="radiogroup" aria-label="Alternative options">
+        ${options.map(option => altOptionButton(option, option.id === selected.id)).join('')}
+      </div>
+      <p class="fine">Choose one option, then tap the green button. Only an available repair route continues to a request.</p>
     </div>
     <footer class="app-cta">
-      <button class="cta-btn" data-act="continue">${cta.label} →</button>
-      ${secondary}
+      <button class="cta-btn" data-act="continue">${ctaLabel} →</button>
+      <button class="cta-link" data-act="back-to-repair">Back to repair options</button>
+    </footer>`;
+
+  root.querySelectorAll('[data-alt]').forEach(button => {
+    button.addEventListener('click', () => { altChoice = button.dataset.alt; render(current); });
+  });
+  root.querySelector('[data-act="back"]').addEventListener('click', back);
+  root.querySelector('[data-act="continue"]').addEventListener('click', () => {
+    navigate(selected.to || selected.id);
+  });
+  root.querySelector('[data-act="back-to-repair"]').addEventListener('click', () => navigate('repair'));
+}
+
+function renderAltDetail(root, id) {
+  const detail = ALT_DETAILS[id] || ALT_DETAILS['alt-repair-cafe'];
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+      <span class="app-title">${detail.title}</span>
+      <span class="pill">${detail.pill || 'Options'}</span>
+    </header>
+    <div class="app-body">
+      <h1>${detail.title}</h1>
+      <p class="lede">${detail.text}</p>
+      <div class="section-title">What happens</div>
+      <ul class="checklist">
+        ${detail.steps.map(step => `<li>${step}</li>`).join('')}
+      </ul>
+      <p class="fine">This is a mock next step for the prototype.</p>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="continue">Back to options →</button>
+      <button class="cta-link" data-act="back-to-repair">Back to repair options</button>
     </footer>`;
 
   root.querySelector('[data-act="back"]').addEventListener('click', back);
-  root.querySelector('[data-act="continue"]').addEventListener('click', () => navigate(cta.to));
-  const backToRepair = root.querySelector('[data-act="back-to-repair"]');
-  if (backToRepair) backToRepair.addEventListener('click', () => navigate('repair'));
+  root.querySelector('[data-act="continue"]').addEventListener('click', back);
+  root.querySelector('[data-act="back-to-repair"]').addEventListener('click', () => navigate('repair'));
+}
+
+function quoteStats() {
+  const brand = routeState('brand');
+  const local = routeState('local');
+  if (brand === 'none' && local === 'none') {
+    return { estimate: 'No quote', estimateNote: 'No route yet', time: 'Ask a shop', timeNote: 'Varies' };
+  }
+  if (routeChoice === 'brand') {
+    if (brand === 'available') {
+      return { estimate: '€25–40', estimateNote: 'Brand confirms', time: '3–4 weeks', timeNote: 'After review' };
+    }
+    return { estimate: 'No quote', estimateNote: 'No brand option', time: 'Ask a shop', timeNote: 'Varies' };
+  }
+  if (local === 'available') {
+    return { estimate: 'from €28', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
+  }
+  if (local === 'noquote') {
+    return { estimate: 'After review', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
+  }
+  return { estimate: 'No quote', estimateNote: 'No local shops', time: 'Ask a shop', timeNote: 'Varies' };
 }
 
 function renderRepair(root) {
@@ -488,6 +650,7 @@ function renderRepair(root) {
   const local = routeState('local');
   const brandSelected = routeChoice === 'brand';
   const cta = repairCta();
+  const stats = quoteStats();
 
   const headings = {
     happy: 'Good news —<br>it can be repaired.',
@@ -506,11 +669,6 @@ function renderRepair(root) {
     : scenario === 'noquote'
       ? { strong: 'Repairable', text: 'Local shops can review it. Price is set after review.' }
       : { strong: 'Repairable', text: 'A seam repair is a standard fix for this jacket.' };
-  const estimate = scenario === 'noquote' ? 'After review' : scenario === 'none' ? 'No quote' : '€25–40';
-  const estimateNote = scenario === 'noquote' ? 'Local shop' : scenario === 'none' ? 'No route yet' : 'Brand confirms';
-  const repairTime = scenario === 'noquote' ? '1–2 weeks' : scenario === 'none' ? 'Ask a shop' : '3–4 weeks';
-  const repairNote = scenario === 'none' ? 'Varies' : 'After review';
-
   const brandSub = brand === 'available'
     ? 'Patagonia · Mail-in · €25–40 · 3–4 weeks'
     : 'No published repair for this damage';
@@ -538,8 +696,8 @@ function renderRepair(root) {
       <p class="lede">${ledes[scenario] || ledes.happy}</p>
       <div class="status-banner${scenario === 'none' ? ' no-match' : ''}"><strong>${banner.strong}</strong><span>${banner.text}</span></div>
       <div class="stat-grid">
-        <div class="stat"><span>Quote estimate</span><strong>${estimate}</strong><small>${estimateNote}</small></div>
-        <div class="stat"><span>Repair time</span><strong>${repairTime}</strong><small>${repairNote}</small></div>
+        <div class="stat"><span>Quote estimate</span><strong>${stats.estimate}</strong><small>${stats.estimateNote}</small></div>
+        <div class="stat"><span>Repair time</span><strong>${stats.time}</strong><small>${stats.timeNote}</small></div>
       </div>
       <div class="scenario-block">
         <span class="scenario-label">Try a situation (mock)</span>
@@ -673,56 +831,63 @@ function renderLocal(root) {
 
 function renderAltBrand(root) {
   const local = routeState('local');
-  const localSuggestion = local === 'none'
-    ? suggestionCard('Repair café or community workshop', 'Self-service help near you.')
-    : suggestionCard('Local repairers', local === 'noquote'
-      ? '3 nearby · price on review'
-      : '3 nearby · from €28 · 1–2 weeks');
-  const cta = local === 'available'
-    ? { label: 'See local repairers', to: 'local' }
-    : local === 'noquote'
-      ? { label: 'See local shops', to: 'local' }
-      : { label: 'Back to repair options', to: 'repair' };
+  const options = [];
+  if (local !== 'none') {
+    options.push({
+      id: 'local',
+      title: 'Local repairers',
+      text: local === 'noquote' ? '3 nearby · price on review' : '3 nearby · from €28 · 1–2 weeks',
+      to: 'local',
+      cta: local === 'noquote' ? 'See local shops' : 'See local repairers'
+    });
+  } else {
+    options.push(altOptionFromDetail('alt-repair-cafe'));
+  }
+  options.push(
+    altOptionFromDetail('alt-care-guide'),
+    altOptionFromDetail('alt-creative-reuse'),
+    altOptionFromDetail('alt-notify')
+  );
 
   altFrame(root, {
     title: 'Brand alternatives',
     pill: 'Patagonia',
     lede: {
       heading: 'No brand repair<br>for this item.',
-      text: 'Patagonia does not publish a repair for this damage. Here are other ways to keep it in use.'
+      text: 'Patagonia does not publish a repair for this damage. Choose another way to keep it in use.'
     },
-    suggestions: [
-      localSuggestion,
-      suggestionCard('Care & repair guide', 'A guided seam fix you can try at home.'),
-      suggestionCard('Creative reuse', 'Repurpose, resell or donate it instead of replacing.'),
-      suggestionCard('Notify me', 'Get a message when a repair option opens.')
-    ].join(''),
-    cta
+    options
   });
 }
 
 function renderAltLocal(root) {
   const brand = routeState('brand');
-  const cta = brand === 'available'
-    ? { label: 'See brand route', to: 'brand' }
-    : { label: 'Back to repair options', to: 'repair' };
+  const options = [];
+  if (brand === 'available') {
+    options.push({
+      id: 'brand',
+      title: 'Brand mail-in',
+      text: 'Patagonia · €25–40 · 3–4 weeks',
+      to: 'brand',
+      cta: 'See brand route'
+    });
+  } else {
+    options.push(altOptionFromDetail('alt-partner'));
+  }
+  options.push(
+    altOptionFromDetail('alt-widen'),
+    altOptionFromDetail('alt-repair-cafe'),
+    altOptionFromDetail('alt-creative-reuse')
+  );
 
   altFrame(root, {
     title: 'Local alternatives',
     pill: '5 km',
     lede: {
       heading: 'No repairers<br>nearby — yet.',
-      text: 'There are no local shops within 5 km for this repair. Here is what you can still do.'
+      text: 'There are no local shops within 5 km for this repair. Choose what you want to try instead.'
     },
-    suggestions: [
-      brand === 'available'
-        ? suggestionCard('Brand mail-in', 'Patagonia · €25–40 · 3–4 weeks')
-        : suggestionCard('Approved partner search', 'Check the brand for a vetted specialist.'),
-      suggestionCard('Widen the search', 'Try 25 km or a nearby city.'),
-      suggestionCard('Repair café', 'Community workshop with tools and help.'),
-      suggestionCard('Creative reuse', 'Repurpose, resell or donate it instead of replacing.')
-    ].join(''),
-    cta
+    options
   });
 }
 
@@ -732,41 +897,48 @@ function renderAltNone(root) {
     pill: 'No match',
     lede: {
       heading: 'No direct match —<br>here are options.',
-      text: 'Neither the brand nor local shops can fix this right now. Keep the jacket in use another way.'
+      text: 'Neither the brand nor local shops can fix this right now. Choose another way to keep the jacket in use.'
     },
-    suggestions: [
-      suggestionCard('Repair café', 'Community workshop with tools and help.'),
-      suggestionCard('Care & repair guide', 'Try a guided seam fix at home.'),
-      suggestionCard('Creative reuse', 'Repurpose, resell or donate it instead of replacing.'),
-      suggestionCard('Notify me', 'Get a message when a repair option opens.')
-    ].join(''),
-    cta: { label: 'Back to repair options', to: 'repair' }
+    options: [
+      altOptionFromDetail('alt-repair-cafe'),
+      altOptionFromDetail('alt-care-guide'),
+      altOptionFromDetail('alt-creative-reuse'),
+      altOptionFromDetail('alt-notify')
+    ]
   });
 }
 
 function renderAltNoquote(root) {
   const shop = LOCAL_SHOPS.find(item => item.id === localShop) || LOCAL_SHOPS[0];
-  altFrame(root, {
-    title: 'Quote requested',
-    pill: shop.name,
-    lede: {
-      heading: 'Quote requested.',
-      text: `${shop.name} will confirm the price after seeing the item.`
-    },
-    suggestions: [
-      `<div class="summary-card">
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+      <span class="app-title">Quote requested</span>
+      <span class="pill">${shop.name}</span>
+    </header>
+    <div class="app-body">
+      <h1>Quote requested.</h1>
+      <p class="lede">${shop.name} will confirm the price after seeing the item.</p>
+      <div class="summary-card">
         <div><span>Item</span><strong>Nano Puff Jacket</strong></div>
         <div><span>Shop</span><strong>${shop.name}</strong></div>
         <div><span>Price</span><strong>After review</strong></div>
         <div><span>Repair time</span><strong>${shop.time}</strong></div>
-      </div>`,
-      `<div class="steps">
+      </div>
+      <div class="steps">
         ${['Shop reviews', 'Sends quote', 'You decide'].map((step, index) => `<span class="step"><b>${index + 1}</b>${step}</span>`).join('')}
-      </div>`,
-      suggestionCard('No payment yet', 'You only pay if you accept the quote.')
-    ].join(''),
-    cta: { label: 'Back to repair options', to: 'repair' }
-  });
+      </div>
+      <div class="suggestion"><strong>No payment yet</strong><small>You only pay if you accept the quote.</small></div>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="continue">Back to repair options →</button>
+      <button class="cta-link" data-act="other-options">See other options</button>
+    </footer>`;
+
+  root.querySelector('[data-act="back"]').addEventListener('click', back);
+  root.querySelector('[data-act="continue"]').addEventListener('click', () => navigate('repair'));
+  root.querySelector('[data-act="other-options"]').addEventListener('click', () => navigate('alt-none'));
 }
 
 function markTapped(button, event) {
