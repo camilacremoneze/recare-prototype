@@ -16,6 +16,17 @@ The prototype guides the tester through three tasks so the session is consistent
 
 **Interaction rule:** options on a screen are only selectable; they show a check/selected state but do not navigate. The green button at the bottom is the only way forward, and it adapts to the selection (for example, “Continue with brand” or “Request quote”). Editable fields on Confirm use a small **edit** target instead of making the whole row tappable. The Repair, Brand and Local screens are rebuilt as real HTML rather than screenshots so selection and the changing CTA work properly.
 
+### Situations and alternative paths
+
+The Repair route screen has a **Try a situation (mock)** switcher so testers and the facilitator can explore four paths without leaving the flow:
+
+1. **Happy path** — brand and local options are available with quotes; both can reach the request.
+2. **No options** — neither brand nor local can repair it; the app shows repair cafés, guides, creative reuse and a notify option instead of a dead end.
+3. **No local shops** — the brand is available but there are no local shops; Local shows alternatives and can point back to the brand.
+4. **No quote** — local shops exist but the price is set after review; the local list shows “price on review” and ends at a **Quote requested** screen instead of the happy-path request.
+
+Only a route that is actually available continues to the request. Alternatives are selectable and reversible with Back, so testers can compare paths.
+
 The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 
 At the end, the **Request sent** screen stays visible and a **Next: quick questions** button opens the feedback form. The form includes **“Would you continue with a repair?”** plus the ratings and short answers.
@@ -34,10 +45,10 @@ Create the Google Form with these questions:
 
 1. Participant ID or initials (optional)
 2. Would you continue with a repair? (Yes / No / Not sure)
-3. It was easy to understand what the app does. (1–5)
-4. The scan and confirm steps were easy to follow. (1–5)
-5. I understood the repair cost and time. (1–5)
-6. I trust the route and quote enough to continue. (1–5)
+3. It was easy to understand what the app does. (1–5, where 5 = easiest and 1 = worst)
+4. The scan and confirm steps were easy to follow. (1–5, where 5 = easiest and 1 = worst)
+5. I understood the repair cost and how long the repair takes. (1–5, where 5 = easiest and 1 = worst)
+6. I trust the route and quote enough to continue. (1–5, where 5 = easiest and 1 = worst)
 7. What was the most confusing part? (short answer)
 8. What would make you trust or use it more? (short answer)
 
