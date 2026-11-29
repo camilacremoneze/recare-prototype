@@ -1173,7 +1173,9 @@ function submitFeedback(event) {
     trust: document.getElementById('fb-trust').value,
     confusing: document.getElementById('fb-confusing').value.trim(),
     trustMore: document.getElementById('fb-trust-more').value.trim(),
-    decision: (document.querySelector('input[name="fb-decision"]:checked') || {}).value || 'not answered'
+    decision: (document.querySelector('input[name="fb-decision"]:checked') || {}).value || 'not answered',
+    missLocal: (document.querySelector('input[name="fb-miss-local"]:checked') || {}).value || 'not answered',
+    useWithOptions: (document.querySelector('input[name="fb-use-options"]:checked') || {}).value || 'not answered'
   };
   try {
     const existing = JSON.parse(localStorage.getItem('rf_feedback') || '[]');

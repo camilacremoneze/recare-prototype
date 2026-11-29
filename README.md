@@ -29,7 +29,7 @@ Only a route that is actually available continues to the request. Alternatives a
 
 The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 
-At the end, the **Request sent** screen stays visible and a **Next: quick questions** button opens the feedback form. The form includes **“Would you continue with a repair?”** plus the ratings and short answers.
+At the end, the **Request sent** screen shows the chosen route, provider, cost and repair time, and a **Next: quick questions** button opens the feedback form. The form asks for the participant name, **“Would you continue with a repair?”**, **whether they would miss local repair shops**, **whether they would use the app knowing the other options**, four 1–5 ratings, and two short answers.
 
 Where feedback goes:
 
@@ -43,14 +43,16 @@ Where feedback goes:
 
 Create the Google Form with these questions:
 
-1. Participant ID or initials (optional)
+1. Participant name
 2. Would you continue with a repair? (Yes / No / Not sure)
-3. It was easy to understand what the app does. (1–5, where 5 = easiest and 1 = worst)
-4. The scan and confirm steps were easy to follow. (1–5, where 5 = easiest and 1 = worst)
-5. I understood the repair cost and how long the repair takes. (1–5, where 5 = easiest and 1 = worst)
-6. I trust the route and quote enough to continue. (1–5, where 5 = easiest and 1 = worst)
-7. What was the most confusing part? (short answer)
-8. What would make you trust or use it more? (short answer)
+3. Would you miss local repair shops if they were not available? (Yes / No / Not sure)
+4. Knowing the other repair options, would you use this app next time something breaks? (Yes / No / Not sure)
+5. It was easy to understand what the app does. (1–5, where 5 = easiest and 1 = worst)
+6. The scan and confirm steps were easy to follow. (1–5, where 5 = easiest and 1 = worst)
+7. I understood the repair cost and how long the repair takes. (1–5, where 5 = easiest and 1 = worst)
+8. I trust the route and quote enough to continue. (1–5, where 5 = easiest and 1 = worst)
+9. What was the most confusing part? (short answer)
+10. What would make you trust or use it more? (short answer)
 
 Settings: anyone with the link, no sign-in, no email collection. In Responses, link to Google Sheets.
 
