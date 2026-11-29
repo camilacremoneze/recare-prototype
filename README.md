@@ -25,7 +25,7 @@ The Repair route screen has a **Try a situation (mock)** switcher so testers and
 3. **No local shops** — the brand is available but there are no local shops; Local shows alternatives and can point back to the brand.
 4. **No quote** — local shops exist but the price is set after review; the local list shows “price on review” and ends at a **Quote requested** screen instead of the happy-path request.
 
-Only a route that is actually available continues to the request. Alternatives are selectable and reversible with Back, so testers can compare paths. Each alternative suggestion (repair café, repair guide, creative reuse, notify me, widen search, approved partner) opens its own detail screen. The **Quote estimate** and **Repair time** cards also update when you switch between Brand and Local.
+Only a route that is actually available continues to the request. Alternatives are selectable and reversible with Back, so testers can compare paths. Each alternative suggestion (repair café, repair guide, creative reuse, notify me, widen search, approved partner) opens its own detail screen. The **Quote estimate** and **Repair time** cards, and the banner above them, update when you switch between Brand and Local. The **Request sent** screen is dynamic: it shows the chosen route, provider, cost and repair time (for example “Local repair · The Menders”, “from €28”, “2 weeks”).
 
 The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 

@@ -1681,3 +1681,22 @@ body.hints-on .hotspot {
 }
 
 .rating-note strong { color: var(--ink); }
+
+.success-badge {
+  display: grid;
+  place-items: center;
+  width: 4.4em;
+  height: 4.4em;
+  margin: .7em auto .5em;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #e9f1e9;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 1.6em;
+}
+
+.request-body h1,
+.request-body .lede { text-align: center; }
+
+.request-body .lede { margin-bottom: 1em; }

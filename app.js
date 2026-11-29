@@ -179,11 +179,8 @@ const SCREENS = {
     step: 'Complete',
     alt: 'Request sent screen',
     note: 'Flow complete. Answer the last question.',
-    hotspots: [
-      { ...BACK, to: 'home', label: 'Close' },
-      { ...CTA, action: 'feedback', label: 'Next questions' },
-      { ...UNDER_CTA, to: 'home', label: 'Back to home' }
-    ]
+    html: true,
+    hotspots: []
   }
 };
 
@@ -429,10 +426,7 @@ function render(id) {
   }
 
   backBtn.disabled = historyIndex <= 0;
-  finishBanner.hidden = id !== 'request';
-  if (id === 'request') {
-    setTimeout(() => finishBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 250);
-  }
+  finishBanner.hidden = true;
   updateTaskbar();
 }
 
@@ -502,6 +496,7 @@ function renderHtmlScreen(id, root) {
   else if (id === 'alt-none') renderAltNone(root);
   else if (id === 'alt-noquote') renderAltNoquote(root);
   else if (ALT_DETAILS[id]) renderAltDetail(root, id);
+  else if (id === 'request') renderRequest(root);
 }
 
 function routeState(route) {
@@ -624,6 +619,21 @@ function renderAltDetail(root, id) {
   root.querySelector('[data-act="back-to-repair"]').addEventListener('click', () => navigate('repair'));
 }
 
+function repairBanner() {
+  const brand = routeState('brand');
+  const local = routeState('local');
+  if (brand === 'none' && local === 'none') {
+    return { strong: 'No direct match', text: 'Here are other ways to keep this jacket in use.' };
+  }
+  if (routeChoice === 'brand') {
+    if (brand === 'available') return { strong: 'Brand repair', text: 'A seam repair is a standard fix for this jacket.' };
+    return { strong: 'No brand option', text: 'The brand does not publish a repair for this damage. See alternatives.' };
+  }
+  if (local === 'available') return { strong: 'Local repair', text: 'Local shops can review it. Price after review.' };
+  if (local === 'noquote') return { strong: 'Local repair · no quote', text: 'Local shops can review it. Price is set after review.' };
+  return { strong: 'No local shops', text: 'No local shops nearby. See alternatives.' };
+}
+
 function quoteStats() {
   const brand = routeState('brand');
   const local = routeState('local');
@@ -664,11 +674,7 @@ function renderRepair(root) {
     noquote: 'Local shops are available. Price after review.',
     none: 'Neither brand nor local repair is available. See other options.'
   };
-  const banner = scenario === 'none'
-    ? { strong: 'No direct match', text: 'Here are other ways to keep this jacket in use.' }
-    : scenario === 'noquote'
-      ? { strong: 'Repairable', text: 'Local shops can review it. Price is set after review.' }
-      : { strong: 'Repairable', text: 'A seam repair is a standard fix for this jacket.' };
+  const banner = repairBanner();
   const brandSub = brand === 'available'
     ? 'Patagonia · Mail-in · €25–40 · 3–4 weeks'
     : 'No published repair for this damage';
@@ -939,6 +945,49 @@ function renderAltNoquote(root) {
   root.querySelector('[data-act="back"]').addEventListener('click', back);
   root.querySelector('[data-act="continue"]').addEventListener('click', () => navigate('repair'));
   root.querySelector('[data-act="other-options"]').addEventListener('click', () => navigate('alt-none'));
+}
+
+function renderRequest(root) {
+  const brandOptionData = BRAND_OPTIONS.find(item => item.id === brandOption) || BRAND_OPTIONS[0];
+  const shop = LOCAL_SHOPS.find(item => item.id === localShop) || LOCAL_SHOPS[0];
+  const isLocal = routeChoice === 'local';
+  const provider = isLocal ? shop.name : 'Patagonia';
+  const routeLabel = isLocal ? `Local repair · ${shop.name}` : `Brand repair · ${brandOptionData.name}`;
+  const cost = isLocal ? shop.price : brandOptionData.cost;
+  const time = isLocal ? shop.time : brandOptionData.time;
+
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="close" aria-label="Close">×</button>
+      <span class="app-title">Request</span>
+      <span class="pill">Sent</span>
+    </header>
+    <div class="app-body request-body">
+      <div class="success-badge" aria-hidden="true">✓</div>
+      <h1>Request sent</h1>
+      <p class="lede">${provider} will confirm within 2 working days.</p>
+      <div class="summary-card">
+        <div><span>Item</span><strong>Nano Puff Jacket</strong></div>
+        <div><span>Route</span><strong>${routeLabel}</strong></div>
+        <div><span>Cost</span><strong>${cost}</strong></div>
+        <div><span>Repair time</span><strong>${time}</strong></div>
+        <div><span>Reference</span><strong>RF-2048</strong></div>
+      </div>
+      <div class="section-title">Progress</div>
+      <div class="steps">
+        ${['Sent', 'Review', 'Repair', 'Return'].map((step, index) => `<span class="step"><b>${index + 1}</b>${step}</span>`).join('')}
+      </div>
+      <p class="fine">Tracking appears here after the item is received.</p>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="feedback">Next: quick questions →</button>
+      <button class="cta-link" data-act="home">Back to home</button>
+    </footer>`;
+
+  root.querySelector('[data-act="close"]').addEventListener('click', () => navigate('home'));
+  root.querySelector('[data-act="home"]').addEventListener('click', () => navigate('home'));
+  root.querySelector('[data-act="feedback"]').addEventListener('click', openFeedback);
 }
 
 function markTapped(button, event) {
