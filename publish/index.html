@@ -2167,7 +2167,7 @@ let altChoice = 'alt-repair-cafe';
 
 const BRAND_OPTIONS = [
   { id: 'mailin', name: 'Mail-in repair', sub: 'Send it to Patagonia', detail: '€25–40 · 3–4 weeks', cost: '€25–40', time: '3–4 weeks', note: 'Brand confirms' },
-  { id: 'store', name: 'Store drop-off', sub: 'Drop off at a partner store', detail: 'Free review · 2–3 weeks', cost: 'Free', time: '2–3 weeks', note: 'After review' },
+  { id: 'store', name: 'Store drop-off', sub: 'Drop off at a partner store', detail: 'Price not listed · 2–3 weeks', cost: 'Not listed', time: '2–3 weeks', note: 'Ask the store' },
   { id: 'partner', name: 'Approved partner', sub: 'A vetted local specialist', detail: '€30–45 · 1–2 weeks', cost: '€30–45', time: '1–2 weeks', note: 'Brand-approved' }
 ];
 
@@ -2544,21 +2544,29 @@ function quoteStats() {
   const brand = routeState('brand');
   const local = routeState('local');
   if (brand === 'none' && local === 'none') {
-    return { estimate: 'No quote', estimateNote: 'No route yet', time: 'Ask a shop', timeNote: 'Varies' };
+    return { label: 'Price', estimate: 'Not listed', estimateNote: 'No route yet', time: 'Ask a shop', timeNote: 'Varies' };
   }
   if (routeChoice === 'brand') {
     if (brand === 'available') {
-      return { estimate: '€25–40', estimateNote: 'Brand confirms', time: '3–4 weeks', timeNote: 'After review' };
+      const option = BRAND_OPTIONS.find(item => item.id === brandOption) || BRAND_OPTIONS[0];
+      const known = option.cost !== 'Not listed';
+      return {
+        label: known ? 'Quote estimate' : 'Price',
+        estimate: option.cost,
+        estimateNote: known ? 'Brand confirms' : 'Ask the store',
+        time: option.time,
+        timeNote: 'After review'
+      };
     }
-    return { estimate: 'No quote', estimateNote: 'No brand option', time: 'Ask a shop', timeNote: 'Varies' };
+    return { label: 'Price', estimate: 'Not listed', estimateNote: 'No brand option', time: 'Ask a shop', timeNote: 'Varies' };
   }
   if (local === 'available') {
-    return { estimate: 'from €28', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
+    return { label: 'Quote estimate', estimate: 'from €28', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
   }
   if (local === 'noquote') {
-    return { estimate: 'After review', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
+    return { label: 'Price', estimate: 'After review', estimateNote: 'Local shop', time: '1–2 weeks', timeNote: 'After review' };
   }
-  return { estimate: 'No quote', estimateNote: 'No local shops', time: 'Ask a shop', timeNote: 'Varies' };
+  return { label: 'Price', estimate: 'Not listed', estimateNote: 'No local shops', time: 'Ask a shop', timeNote: 'Varies' };
 }
 
 function renderRepair(root) {
@@ -2581,8 +2589,9 @@ function renderRepair(root) {
     none: 'Neither brand nor local repair is available. See other options.'
   };
   const banner = repairBanner();
+  const brandOptionData = BRAND_OPTIONS.find(item => item.id === brandOption) || BRAND_OPTIONS[0];
   const brandSub = brand === 'available'
-    ? 'Patagonia · Mail-in · €25–40 · 3–4 weeks'
+    ? `Patagonia · ${brandOptionData.name} · ${brandOptionData.cost} · ${brandOptionData.time}`
     : 'No published repair for this damage';
   const localSub = local === 'available'
     ? '3 nearby · from €28 · 1–2 weeks'
@@ -2608,7 +2617,7 @@ function renderRepair(root) {
       <p class="lede">${ledes[scenario] || ledes.happy}</p>
       <div class="status-banner${scenario === 'none' ? ' no-match' : ''}"><strong>${banner.strong}</strong><span>${banner.text}</span></div>
       <div class="stat-grid">
-        <div class="stat"><span>Quote estimate</span><strong>${stats.estimate}</strong><small>${stats.estimateNote}</small></div>
+        <div class="stat"><span>${stats.label}</span><strong>${stats.estimate}</strong><small>${stats.estimateNote}</small></div>
         <div class="stat"><span>Repair time</span><strong>${stats.time}</strong><small>${stats.timeNote}</small></div>
       </div>
       <div class="scenario-block">
