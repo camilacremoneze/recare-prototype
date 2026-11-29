@@ -41,6 +41,10 @@
   </main>
 
   <section class="controls" aria-label="Prototype navigation">
+    <div id="finish-banner" class="finish-banner" hidden>
+      <span>Request sent. One last step.</span>
+      <button id="finish-feedback" class="primary-btn small" type="button">Next: quick questions →</button>
+    </div>
     <div class="nav-row">
       <button id="back-btn" class="nav-btn" type="button" aria-label="Go back">← Back</button>
       <div class="page-info">
@@ -100,19 +104,6 @@
     </div>
   </div>
 
-  <div id="decision-modal" class="modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="decision-title">
-      <p class="eyebrow">All tasks complete</p>
-      <h2 id="decision-title">Would you continue with a repair?</h2>
-      <p class="modal-note">If this were your jacket, would you use this route the next time something breaks?</p>
-      <div class="modal-actions wrap">
-        <button id="decision-yes" class="primary-btn" type="button">Yes, I would continue</button>
-        <button id="decision-no" class="ghost-btn" type="button">No / not sure</button>
-      </div>
-      <p id="decision-note" class="hint" hidden></p>
-    </div>
-  </div>
-
   <div id="feedback-modal" class="modal" hidden>
     <div class="modal-card feedback-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
       <div class="feedback-head">
@@ -130,6 +121,16 @@
             <input id="fb-id" type="text" autocomplete="off" maxlength="20">
           </label>
           <span></span>
+        </div>
+        <div class="decision-field">
+          <span class="field-label">Would you continue with a repair?</span>
+          <div class="radio-row">
+            <label><input type="radio" name="fb-decision" value="Yes, would continue"> Yes</label>
+            <label><input type="radio" name="fb-decision" value="No"> No</label>
+            <label><input type="radio" name="fb-decision" value="Not sure"> Not sure</label>
+          </div>
+        </div>
+        <div class="rating-grid">
           <label>It was easy to understand what the app does.
             <select id="fb-understand"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
           </label>
@@ -152,6 +153,15 @@
         </div>
         <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
       </form>
+      <div id="feedback-actions" class="feedback-actions" hidden>
+        <button id="copy-feedback" class="primary-btn" type="button">Copy my feedback</button>
+        <button id="make-link" class="ghost-btn" type="button">Create shareable link</button>
+        <div id="link-box" class="link-box" hidden>
+          <label class="field-label" for="share-link">Send this link to the facilitator</label>
+          <input id="share-link" type="text" readonly>
+          <button id="copy-link" class="primary-btn" type="button">Copy link</button>
+        </div>
+      </div>
       <div id="feedback-empty" class="feedback-empty" hidden>The feedback form is not available on this device.</div>
     </div>
   </div>

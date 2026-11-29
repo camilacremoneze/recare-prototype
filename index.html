@@ -987,6 +987,65 @@ body.hints-on .hotspot {
   100% { box-shadow: 0 8px 24px rgba(31, 61, 51, .08); border-color: rgba(31, 61, 51, .16); }
 }
 
+.feedback-actions {
+  padding: 0 16px 16px;
+}
+
+.feedback-actions #copy-feedback { width: 100%; }
+
+/* ---------- Feedback decision + share link ---------- */
+
+.decision-field { margin: 8px 0 2px; }
+
+.decision-field .field-label { margin: 0 0 6px; }
+
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.radio-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.radio-row input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.feedback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feedback-actions > button { width: 100%; }
+
+.link-box {
+  margin-top: 2px;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: #fffdf7;
+}
+
+.link-box input {
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.link-box .primary-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
   </style>
 </head>
 <body class="hints-off">
@@ -1019,6 +1078,10 @@ body.hints-on .hotspot {
   </main>
 
   <section class="controls" aria-label="Prototype navigation">
+    <div id="finish-banner" class="finish-banner" hidden>
+      <span>Request sent. One last step.</span>
+      <button id="finish-feedback" class="primary-btn small" type="button">Next: quick questions →</button>
+    </div>
     <div class="nav-row">
       <button id="back-btn" class="nav-btn" type="button" aria-label="Go back">← Back</button>
       <div class="page-info">
@@ -1078,19 +1141,6 @@ body.hints-on .hotspot {
     </div>
   </div>
 
-  <div id="decision-modal" class="modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="decision-title">
-      <p class="eyebrow">All tasks complete</p>
-      <h2 id="decision-title">Would you continue with a repair?</h2>
-      <p class="modal-note">If this were your jacket, would you use this route the next time something breaks?</p>
-      <div class="modal-actions wrap">
-        <button id="decision-yes" class="primary-btn" type="button">Yes, I would continue</button>
-        <button id="decision-no" class="ghost-btn" type="button">No / not sure</button>
-      </div>
-      <p id="decision-note" class="hint" hidden></p>
-    </div>
-  </div>
-
   <div id="feedback-modal" class="modal" hidden>
     <div class="modal-card feedback-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
       <div class="feedback-head">
@@ -1108,6 +1158,16 @@ body.hints-on .hotspot {
             <input id="fb-id" type="text" autocomplete="off" maxlength="20">
           </label>
           <span></span>
+        </div>
+        <div class="decision-field">
+          <span class="field-label">Would you continue with a repair?</span>
+          <div class="radio-row">
+            <label><input type="radio" name="fb-decision" value="Yes, would continue"> Yes</label>
+            <label><input type="radio" name="fb-decision" value="No"> No</label>
+            <label><input type="radio" name="fb-decision" value="Not sure"> Not sure</label>
+          </div>
+        </div>
+        <div class="rating-grid">
           <label>It was easy to understand what the app does.
             <select id="fb-understand"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
           </label>
@@ -1130,6 +1190,15 @@ body.hints-on .hotspot {
         </div>
         <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
       </form>
+      <div id="feedback-actions" class="feedback-actions" hidden>
+        <button id="copy-feedback" class="primary-btn" type="button">Copy my feedback</button>
+        <button id="make-link" class="ghost-btn" type="button">Create shareable link</button>
+        <div id="link-box" class="link-box" hidden>
+          <label class="field-label" for="share-link">Send this link to the facilitator</label>
+          <input id="share-link" type="text" readonly>
+          <button id="copy-link" class="primary-btn" type="button">Copy link</button>
+        </div>
+      </div>
       <div id="feedback-empty" class="feedback-empty" hidden>The feedback form is not available on this device.</div>
     </div>
   </div>
@@ -1148,6 +1217,11 @@ body.hints-on .hotspot {
     window.__FORM_URL__ = "";
   </script>
   <script>
+const BACK = { x: 4.0, y: 4.9, w: 9.2, h: 4.3 };
+const CTA = { x: 5.8, y: 87.8, w: 88.1, h: 6.1 };
+const CTA_LOW = { x: 5.8, y: 91.3, w: 88.1, h: 5.9 };
+const UNDER_CTA = { x: 35.0, y: 94.6, w: 30.0, h: 2.5 };
+
 const SCREENS = {
   home: {
     label: 'Home',
@@ -1155,14 +1229,14 @@ const SCREENS = {
     alt: 'Repair Finder home screen',
     note: 'Tap inside the phone. Use Back if you get lost.',
     hotspots: [
-      { x: 5.5, y: 27.2, w: 88.5, h: 7.6, to: 'scan', label: 'Scan care label', primary: true },
-      { x: 5.5, y: 36.4, w: 42.0, h: 7.8, to: 'confirm', label: 'Upload a photo' },
-      { x: 50.5, y: 36.4, w: 43.5, h: 7.8, to: 'confirm', label: 'Enter brand' },
-      { x: 5.5, y: 47.6, w: 88.5, h: 7.2, to: 'repair', label: 'Recent item: Nano Puff jacket' },
-      { x: 5.5, y: 56.4, w: 88.5, h: 5.6, to: 'describe', label: 'Start with a photo of the damage' },
-      { x: 7.0, y: 93.8, w: 18.0, h: 5.0, to: 'home', label: 'Home tab' },
-      { x: 41.0, y: 93.8, w: 18.0, h: 5.0, toast: 'Repairs tab is not built in this test.', label: 'Repairs tab' },
-      { x: 75.0, y: 93.8, w: 20.0, h: 5.0, toast: 'Profile is not built in this test.', label: 'Profile tab' }
+      { x: 5.8, y: 26.8, w: 88.2, h: 8.2, to: 'scan', label: 'Scan care label', primary: true },
+      { x: 5.9, y: 36.4, w: 42.6, h: 6.8, to: 'confirm', label: 'Upload a photo' },
+      { x: 51.2, y: 36.4, w: 43.0, h: 6.8, to: 'confirm', label: 'Enter brand' },
+      { x: 5.8, y: 47.7, w: 88.2, h: 7.1, toast: 'For this test, start by scanning the care label.', label: 'Recent item: Nano Puff jacket' },
+      { x: 5.8, y: 56.6, w: 88.2, h: 4.9, toast: 'For this test, start by scanning the care label.', label: 'Start with a photo of the damage' },
+      { x: 9.0, y: 93.8, w: 17.0, h: 5.0, to: 'home', label: 'Home tab' },
+      { x: 41.0, y: 93.8, w: 17.0, h: 5.0, toast: 'Repairs tab is not built in this test.', label: 'Repairs tab' },
+      { x: 76.0, y: 93.8, w: 17.0, h: 5.0, toast: 'Profile is not built in this test.', label: 'Profile tab' }
     ]
   },
   scan: {
@@ -1171,9 +1245,9 @@ const SCREENS = {
     alt: 'Scan care label screen',
     note: 'Mock scan. Tap the photo button to continue.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Back' },
-      { x: 5.5, y: 88.4, w: 88.5, h: 4.9, to: 'confirm', label: 'Take photo', primary: true },
-      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'confirm', label: 'Enter details instead' }
+      { ...BACK, to: 'home', label: 'Back' },
+      { ...CTA, to: 'confirm', label: 'Take photo', primary: true },
+      { ...UNDER_CTA, to: 'confirm', label: 'Enter details instead' }
     ]
   },
   confirm: {
@@ -1182,13 +1256,13 @@ const SCREENS = {
     alt: 'Confirm scan result screen',
     note: 'Mock data. Tap a field to edit it.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'scan', label: 'Back' },
-      { x: 4.0, y: 38.7, w: 90.0, h: 5.1, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
-      { x: 4.0, y: 44.9, w: 90.0, h: 5.1, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
-      { x: 4.0, y: 51.1, w: 90.0, h: 5.1, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
-      { x: 4.0, y: 57.3, w: 90.0, h: 5.1, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
-      { x: 5.5, y: 87.6, w: 88.5, h: 4.9, to: 'describe', label: 'Looks right', primary: true },
-      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'scan', label: 'Scan again' }
+      { ...BACK, to: 'scan', label: 'Back' },
+      { x: 5.8, y: 37.8, w: 88.4, h: 4.3, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
+      { x: 5.8, y: 42.9, w: 88.4, h: 4.3, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
+      { x: 5.8, y: 48.2, w: 88.4, h: 4.3, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
+      { x: 5.8, y: 53.4, w: 88.4, h: 4.3, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
+      { ...CTA, to: 'describe', label: 'Looks right', primary: true },
+      { ...UNDER_CTA, to: 'scan', label: 'Scan again' }
     ]
   },
   describe: {
@@ -1197,11 +1271,11 @@ const SCREENS = {
     alt: 'Describe the repair screen',
     note: 'Mock photo and note. Tap See repair options.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'confirm', label: 'Back' },
-      { x: 5.5, y: 20.0, w: 88.5, h: 21.0, toast: 'Photo upload is mocked in this prototype.', label: 'Damage photo area' },
-      { x: 5.5, y: 42.8, w: 88.5, h: 5.2, toast: 'Damage type is prefilled for this scenario.', label: 'Damage type' },
-      { x: 5.5, y: 49.8, w: 88.5, h: 8.6, toast: 'The note is prefilled for this scenario.', label: 'Damage note' },
-      { x: 5.5, y: 88.2, w: 88.5, h: 5.2, to: 'repair', label: 'See repair options', primary: true }
+      { ...BACK, to: 'confirm', label: 'Back' },
+      { x: 5.8, y: 19.9, w: 88.4, h: 23.3, toast: 'Photo upload is mocked in this prototype.', label: 'Damage photo area' },
+      { x: 5.8, y: 45.1, w: 63.0, h: 3.8, toast: 'Damage type is prefilled for this scenario.', label: 'Damage type' },
+      { x: 5.8, y: 49.9, w: 88.4, h: 7.7, toast: 'The note is prefilled for this scenario.', label: 'Damage note' },
+      { ...CTA_LOW, to: 'repair', label: 'See repair options', primary: true }
     ]
   },
   repair: {
@@ -1210,10 +1284,10 @@ const SCREENS = {
     alt: 'Repair route screen',
     note: 'Mock quote. Open the brand route to continue.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'describe', label: 'Back' },
-      { x: 5.5, y: 42.2, w: 88.5, h: 10.6, to: 'brand', label: 'Brand repair service' },
-      { x: 5.5, y: 88.0, w: 88.5, h: 5.0, to: 'brand', label: 'See brand route', primary: true },
-      { x: 5.5, y: 62.8, w: 88.5, h: 5.2, to: 'local', text: 'Or compare a local repairer (mock)', label: 'Compare local repairers' }
+      { ...BACK, to: 'describe', label: 'Back' },
+      { x: 5.8, y: 41.2, w: 88.4, h: 9.3, to: 'brand', label: 'Brand repair service', dot: false },
+      { ...CTA_LOW, to: 'brand', label: 'See brand route', primary: true },
+      { x: 5.8, y: 56.0, w: 88.4, h: 5.0, to: 'local', text: 'Or compare a local repairer (mock)', label: 'Compare local repairers' }
     ]
   },
   brand: {
@@ -1222,9 +1296,9 @@ const SCREENS = {
     alt: 'Brand repair service screen',
     note: 'Mock brand route. Start a repair request.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'repair', label: 'Back' },
-      { x: 5.5, y: 87.4, w: 88.5, h: 5.3, to: 'request', label: 'Start repair request', primary: true },
-      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'repair', label: 'Back to options' }
+      { ...BACK, to: 'repair', label: 'Back' },
+      { ...CTA, to: 'request', label: 'Start repair request', primary: true },
+      { ...UNDER_CTA, to: 'repair', label: 'Back to options' }
     ]
   },
   local: {
@@ -1233,9 +1307,9 @@ const SCREENS = {
     alt: 'Local repairers screen',
     note: 'Mock local quotes. This is a later feature.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'repair', label: 'Back' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, to: 'request', label: 'Request quotes', primary: true },
-      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'brand', label: 'Compare with brand route' }
+      { ...BACK, to: 'repair', label: 'Back' },
+      { ...CTA, to: 'request', label: 'Request quotes', primary: true },
+      { ...UNDER_CTA, to: 'brand', label: 'Compare with brand route' }
     ]
   },
   request: {
@@ -1244,9 +1318,9 @@ const SCREENS = {
     alt: 'Request sent screen',
     note: 'Flow complete. Answer the last question.',
     hotspots: [
-      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Close' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair' },
-      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'home', label: 'Back to home' }
+      { ...BACK, to: 'home', label: 'Close' },
+      { ...CTA, action: 'feedback', label: 'Track repair' },
+      { ...UNDER_CTA, to: 'home', label: 'Back to home' }
     ]
   }
 };
@@ -1290,13 +1364,14 @@ const introModal = document.getElementById('intro');
 const editModal = document.getElementById('edit-modal');
 const editTitle = document.getElementById('edit-title');
 const editInput = document.getElementById('edit-input');
-const decisionModal = document.getElementById('decision-modal');
-const decisionNote = document.getElementById('decision-note');
+const finishBanner = document.getElementById('finish-banner');
 const feedbackModal = document.getElementById('feedback-modal');
 const feedbackFrame = document.getElementById('feedback-frame');
 const feedbackNative = document.getElementById('feedback-native');
 const feedbackEmpty = document.getElementById('feedback-empty');
 const feedbackStatus = document.getElementById('feedback-status');
+const feedbackActions = document.getElementById('feedback-actions');
+const copyFeedbackBtn = document.getElementById('copy-feedback');
 const taskTitle = document.getElementById('task-title');
 const taskDesc = document.getElementById('task-desc');
 const taskProgress = document.getElementById('task-progress');
@@ -1313,8 +1388,7 @@ let editField = '';
 let lastFocus = null;
 let formLoaded = false;
 let taskIndex = 0;
-let decisionShown = false;
-let decision = '';
+let lastFeedback = null;
 
 function embeddedFormUrl(url) {
   if (!url) return '';
@@ -1342,7 +1416,6 @@ function navigate(id, record = true, source = 'app') {
   }
   render(id);
   if (source === 'app') completeTasksFor(id);
-  if (id === 'request' && taskIndex >= TASKS.length) maybeAskDecision();
 }
 
 function render(id) {
@@ -1358,7 +1431,7 @@ function render(id) {
   data.hotspots.forEach(hotspot => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'hotspot' + (hotspot.text ? ' link-hotspot' : '') + (hotspot.primary ? ' primary' : '');
+    button.className = 'hotspot' + (hotspot.text ? ' link-hotspot' : '') + (hotspot.primary ? ' primary' : '') + (hotspot.dot === false ? ' no-dot' : '');
     button.style.left = `${hotspot.x}%`;
     button.style.top = `${hotspot.y}%`;
     button.style.width = `${hotspot.w}%`;
@@ -1380,6 +1453,10 @@ function render(id) {
   });
 
   backBtn.disabled = historyIndex <= 0;
+  finishBanner.hidden = id !== 'request';
+  if (id === 'request') {
+    setTimeout(() => finishBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 250);
+  }
   screen.classList.remove('is-entering');
   void screen.offsetWidth;
   screen.classList.add('is-entering');
@@ -1409,8 +1486,6 @@ function handleHotspot(hotspot) {
     navigate(hotspot.to);
   } else if (hotspot.action === 'edit') {
     openEdit(hotspot);
-  } else if (hotspot.action === 'decision') {
-    showDecision();
   } else if (hotspot.action === 'feedback') {
     openFeedback();
   } else if (hotspot.toast) {
@@ -1427,11 +1502,6 @@ function completeTasksFor(id) {
   if (advanced) {
     updateTaskbar();
     flashTaskbar();
-    if (taskIndex >= TASKS.length) {
-      setTimeout(() => {
-        if (current === 'request') maybeAskDecision();
-      }, 900);
-    }
   }
 }
 
@@ -1446,7 +1516,7 @@ function updateTaskbar() {
   const done = taskIndex >= total;
   taskTitle.textContent = done ? 'One last question' : TASKS[taskIndex].title;
   taskDesc.textContent = done
-    ? 'Would you continue with a repair? Finish the flow to answer.'
+    ? (current === 'request' ? 'Request sent. Answer the quick questions to finish.' : 'Finish the flow to answer the last question.')
     : TASKS[taskIndex].desc;
   taskHintBtn.hidden = done;
 
@@ -1464,37 +1534,6 @@ function updateTaskbar() {
     step.innerHTML = `<span class="task-mark">${i < taskIndex ? '✓' : ''}</span>${task.short}`;
     taskProgress.appendChild(step);
   });
-}
-
-function maybeAskDecision() {
-  if (decisionShown) return;
-  decisionShown = true;
-  showDecision();
-}
-
-function showDecision() {
-  if (decision) {
-    decisionNote.hidden = false;
-    decisionNote.textContent = `Recorded: ${decision}.`;
-  } else {
-    decisionNote.hidden = true;
-  }
-  openModal(decisionModal, document.getElementById('decision-yes'));
-}
-
-function recordDecision(value) {
-  decision = value;
-  try {
-    sessionStorage.setItem('rf_decision', value);
-  } catch (error) {
-    void error;
-  }
-  decisionNote.hidden = false;
-  decisionNote.textContent = `Recorded: ${value}. Thank you.`;
-  setTimeout(() => {
-    closeModal(decisionModal);
-    openFeedback();
-  }, 650);
 }
 
 function showHint() {
@@ -1570,7 +1609,10 @@ function saveEdit() {
 }
 
 function openFeedback() {
-  feedbackStatus.textContent = '';
+  if (!lastFeedback) {
+    feedbackStatus.textContent = '';
+    feedbackActions.hidden = true;
+  }
   if (FORM_URL) {
     if (!formLoaded) {
       feedbackFrame.src = embeddedFormUrl(FORM_URL);
@@ -1602,7 +1644,7 @@ function submitFeedback(event) {
     trust: document.getElementById('fb-trust').value,
     confusing: document.getElementById('fb-confusing').value.trim(),
     trustMore: document.getElementById('fb-trust-more').value.trim(),
-    decision: decision || 'not answered'
+    decision: (document.querySelector('input[name="fb-decision"]:checked') || {}).value || 'not answered'
   };
   try {
     const existing = JSON.parse(localStorage.getItem('rf_feedback') || '[]');
@@ -1612,11 +1654,115 @@ function submitFeedback(event) {
     feedbackStatus.textContent = 'Could not save on this device. Please tell the facilitator.';
     return;
   }
+  lastFeedback = entry;
   feedbackNative.querySelectorAll('input, select, textarea, button').forEach(el => {
     el.disabled = true;
   });
-  feedbackStatus.textContent = 'Saved. Thank you — you can close this tab.';
+  feedbackStatus.textContent = 'Saved on this device. Copy it and send it to the facilitator so they can record it.';
+  feedbackActions.hidden = false;
   updateExportCount();
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (fallbackError) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+}
+
+async function copyFeedback() {
+  if (!lastFeedback) return;
+  const ok = await copyText(JSON.stringify(lastFeedback, null, 2));
+  feedbackStatus.textContent = ok
+    ? 'Copied. Paste it into the message or email to the facilitator.'
+    : 'Copy failed. Tap “Create shareable link” or use Facilitator → Download feedback.';
+}
+
+function encodeFeedback(rows) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(rows)))).replace(/=+$/, '');
+}
+
+function decodeFeedback(value) {
+  const padded = value + '==='.slice((value.length + 3) % 4);
+  return JSON.parse(decodeURIComponent(escape(atob(padded))));
+}
+
+async function makeShareLink() {
+  const rows = getFeedback();
+  if (!rows.length) {
+    feedbackStatus.textContent = 'No feedback saved yet.';
+    return;
+  }
+  const base = location.href.split('#')[0];
+  const url = `${base}#feedback=${encodeFeedback(rows)}`;
+  document.getElementById('share-link').value = url;
+  document.getElementById('link-box').hidden = false;
+  const ok = await copyText(url);
+  feedbackStatus.textContent = ok
+    ? 'Link ready and copied. Send it to the facilitator — opening it adds this feedback to their device.'
+    : 'Link ready. Copy it below and send it to the facilitator.';
+}
+
+async function copyLink() {
+  const value = document.getElementById('share-link').value;
+  if (!value) return;
+  const ok = await copyText(value);
+  feedbackStatus.textContent = ok ? 'Link copied.' : 'Select the link and copy it manually.';
+}
+
+function importFromHash() {
+  const prefix = '#feedback=';
+  if (!location.hash.startsWith(prefix)) return;
+  try {
+    const parsed = decodeFeedback(location.hash.slice(prefix.length));
+    const incoming = Array.isArray(parsed) ? parsed : [parsed];
+    const rows = getFeedback();
+    let added = 0;
+    incoming.forEach(item => {
+      if (item && item.ts && !rows.some(row => row.ts === item.ts)) {
+        rows.push(item);
+        added += 1;
+      }
+    });
+    localStorage.setItem('rf_feedback', JSON.stringify(rows));
+    updateExportCount();
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (error) {
+      void error;
+    }
+    closeFeedback();
+    closeEdit();
+    introModal.hidden = true;
+    taskIndex = 0;
+    history = ['home'];
+    historyIndex = 0;
+    render('home');
+    toggleModerator();
+    setTimeout(() => {
+      showToast(added
+        ? `Imported ${added} feedback response${added === 1 ? '' : 's'} from the link.`
+        : 'This feedback was already saved on this device.');
+    }, 500);
+  } catch (error) {
+    showToast('This feedback link could not be read.');
+  }
 }
 
 function resetFeedbackForm() {
@@ -1626,6 +1772,10 @@ function resetFeedbackForm() {
     el.disabled = false;
   });
   feedbackStatus.textContent = '';
+  feedbackActions.hidden = true;
+  document.getElementById('link-box').hidden = true;
+  document.getElementById('share-link').value = '';
+  lastFeedback = null;
 }
 
 function getFeedback() {
@@ -1660,22 +1810,14 @@ function exportResults() {
 
 function restartTest() {
   taskIndex = 0;
-  decisionShown = false;
-  decision = '';
   history = ['home'];
   historyIndex = 0;
   current = 'home';
   hideToast();
   hideHint();
   closeModal(editModal);
-  closeModal(decisionModal);
   closeModal(feedbackModal);
   resetFeedbackForm();
-  try {
-    sessionStorage.removeItem('rf_decision');
-  } catch (error) {
-    void error;
-  }
   render('home');
   openIntro();
 }
@@ -1709,12 +1851,19 @@ document.getElementById('help-btn').addEventListener('click', openIntro);
 document.getElementById('feedback-btn').addEventListener('click', openFeedback);
 document.getElementById('feedback-close').addEventListener('click', closeFeedback);
 document.getElementById('feedback-native').addEventListener('submit', submitFeedback);
+copyFeedbackBtn.addEventListener('click', copyFeedback);
 document.getElementById('back-btn').addEventListener('click', back);
 document.getElementById('reset-btn').addEventListener('click', restartTest);
 document.getElementById('reset-test').addEventListener('click', restartTest);
 document.getElementById('task-hint-btn').addEventListener('click', showHint);
-document.getElementById('decision-yes').addEventListener('click', () => recordDecision('Yes, would continue'));
-document.getElementById('decision-no').addEventListener('click', () => recordDecision('No or not sure'));
+document.getElementById('finish-feedback').addEventListener('click', openFeedback);
+document.getElementById('make-link').addEventListener('click', makeShareLink);
+document.getElementById('copy-link').addEventListener('click', copyLink);
+document.getElementById('phone').addEventListener('click', event => {
+  if (!event.target.closest('.hotspot')) {
+    showToast('Tap a highlighted option to continue.');
+  }
+});
 document.getElementById('facilitator-btn').addEventListener('click', toggleModerator);
 document.getElementById('moderator-close').addEventListener('click', toggleModerator);
 document.getElementById('hints-toggle').addEventListener('click', toggleHints);
@@ -1738,7 +1887,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     if (!editModal.hidden) closeEdit();
     if (!feedbackModal.hidden) closeFeedback();
-    if (!decisionModal.hidden) closeModal(decisionModal);
     if (!introModal.hidden) closeIntro();
     if (!moderator.hidden) toggleModerator();
   }
@@ -1746,14 +1894,15 @@ document.addEventListener('keydown', event => {
 
 try {
   if (sessionStorage.getItem('rf_intro_seen') === '1') introModal.hidden = true;
-  const saved = sessionStorage.getItem('rf_decision');
-  if (saved) decision = saved;
 } catch (error) {
   void error;
 }
 
+window.addEventListener('hashchange', importFromHash);
+
 buildFacilitator();
 updateExportCount();
+importFromHash();
 preload();
 render('home');
 

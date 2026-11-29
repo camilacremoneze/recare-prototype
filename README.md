@@ -16,19 +16,28 @@ The prototype guides the tester through three tasks so the session is consistent
 
 The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 
-At the end, the tester answers **“Would you continue with a repair?”** and the feedback form. Feedback is saved in `localStorage` on the tester device; use **Facilitator → Download feedback (N)** to export a JSON file after each session. If `FORM_URL` is set, the Google Form replaces the built-in form and results land in Google Sheets instead.
+At the end, the **Request sent** screen stays visible and a **Next: quick questions** button opens the feedback form. The form includes **“Would you continue with a repair?”** plus the ratings and short answers.
+
+Where feedback goes:
+
+- It is saved in `localStorage` on the device that filled it in (`rf_feedback`).
+- **Copy my feedback** copies that response as JSON.
+- **Create shareable link** encodes the saved response(s) into a URL (`#feedback=...`). Send that link to the facilitator; opening it on the facilitator device imports the responses into that device's `localStorage` and opens the Facilitator panel.
+- **Facilitator → Download feedback (N)** exports everything on the current device as a JSON file.
+- If `FORM_URL` is set in `build.py`, the Google Form replaces the built-in form and responses go straight to Google Sheets instead.
 
 ## Before publishing
 
 Create the Google Form with these questions:
 
 1. Participant ID or initials (optional)
-2. It was easy to understand what the app does. (1–5)
-3. The scan and confirm steps were easy to follow. (1–5)
-4. I understood the repair cost and time. (1–5)
-5. I trust the route and quote enough to continue. (1–5)
-6. What was the most confusing part? (short answer)
-7. What would make you trust or use it more? (short answer)
+2. Would you continue with a repair? (Yes / No / Not sure)
+3. It was easy to understand what the app does. (1–5)
+4. The scan and confirm steps were easy to follow. (1–5)
+5. I understood the repair cost and time. (1–5)
+6. I trust the route and quote enough to continue. (1–5)
+7. What was the most confusing part? (short answer)
+8. What would make you trust or use it more? (short answer)
 
 Settings: anyone with the link, no sign-in, no email collection. In Responses, link to Google Sheets.
 
