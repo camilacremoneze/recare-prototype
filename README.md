@@ -10,9 +10,11 @@ Preview locally by opening `publish/index.html` directly in a browser. It is a s
 
 The prototype guides the tester through three tasks so the session is consistent:
 
-1. **Understand the app** — the tester says what they think it does, then taps Scan.
-2. **Get a repair quote** — scan, confirm the item, describe the damage, see the quote.
-3. **Find cost, time and what to send** — open the brand route and read the details.
+1. **Understand the app** — the tester says what they think it does, picks Scan, Upload or Enter brand, then taps **Continue**.
+2. **Get a repair quote** — scan, confirm the item, describe the damage (pick a damage type), then tap **See repair options**.
+3. **Find cost, time and what to send** — on the route screen, select **Brand** or **Local**, tap **Continue**, then pick a repair option or repairer and continue.
+
+**Interaction rule:** options on a screen are only selectable; they show a check/selected state but do not navigate. The green button at the bottom is the only way forward, and it adapts to the selection (for example, “Continue with brand” or “Request quote”). Editable fields on Confirm use a small **edit** target instead of making the whole row tappable. The Repair, Brand and Local screens are rebuilt as real HTML rather than screenshots so selection and the changing CTA work properly.
 
 The shell shows one task at a time with named progress steps (Understand, Quote, Details). The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
 
@@ -68,3 +70,13 @@ Open the link on a phone before sharing it. The page is public, so use participa
 
 > Open this link on your phone: LINK
 > You will see three short tasks. Use the Repair Finder mock the way you normally would, then answer a few quick questions at the end. About 4–5 minutes. Everything is mocked.
+
+## Saving feedback straight to GitHub
+
+The prototype is a static GitHub Pages site, so it cannot write to the repository without a token. A token in `app.js` would be public, so avoid that. Safe options:
+
+- **Share link** (built in): the tester taps **Create shareable link**, sends it to you, and opening it imports the response into your browser's `localStorage`. Then use **Facilitator → Download feedback** and commit the JSON (for example to `feedback.json`).
+- **Google Form** (`FORM_URL`): responses go straight to Google Sheets.
+- **Automatic repo writes**: add a small serverless endpoint (for example a Cloudflare Worker or Vercel function) that holds a fine-grained GitHub token and commits to one file, then point the form or share button at it. Keep the token on the server, never in the page.
+
+That keeps only the feedback data editable while the prototype itself stays read-only.

@@ -3,18 +3,29 @@ const CTA = { x: 5.8, y: 87.8, w: 88.1, h: 6.1 };
 const CTA_LOW = { x: 5.8, y: 91.3, w: 88.1, h: 5.9 };
 const UNDER_CTA = { x: 35.0, y: 94.6, w: 30.0, h: 2.5 };
 
+const CHIPS = [
+  { x: 5.5, y: 44.8, w: 13.0, h: 4.4, value: 'Seam' },
+  { x: 18.7, y: 44.8, w: 9.2, h: 4.4, value: 'Zip' },
+  { x: 28.2, y: 44.8, w: 15.2, h: 4.4, value: 'Padding' },
+  { x: 43.5, y: 44.8, w: 8.6, h: 4.4, value: 'Fit' },
+  { x: 52.2, y: 44.8, w: 13.2, h: 4.4, value: 'Other' }
+];
+
+const EDIT = { x: 86.0, w: 9.5, h: 4.3 };
+
 const SCREENS = {
   home: {
     label: 'Home',
     step: 'Start',
     alt: 'Repair Finder home screen',
-    note: 'Tap inside the phone. Use Back if you get lost.',
+    note: 'Pick an option, then tap Continue.',
+    cta: { x: 5.8, y: 85.2, w: 88.1, h: 6.2 },
     hotspots: [
-      { x: 5.8, y: 26.8, w: 88.2, h: 8.2, to: 'scan', label: 'Scan care label', primary: true },
-      { x: 5.9, y: 36.4, w: 42.6, h: 6.8, to: 'confirm', label: 'Upload a photo' },
-      { x: 51.2, y: 36.4, w: 43.0, h: 6.8, to: 'confirm', label: 'Enter brand' },
-      { x: 5.8, y: 47.7, w: 88.2, h: 7.1, toast: 'For this test, start by scanning the care label.', label: 'Recent item: Nano Puff jacket' },
-      { x: 5.8, y: 56.6, w: 88.2, h: 4.9, toast: 'For this test, start by scanning the care label.', label: 'Start with a photo of the damage' },
+      { x: 5.8, y: 26.8, w: 88.2, h: 8.2, select: 'entry', value: 'scan', label: 'Scan care label' },
+      { x: 5.9, y: 36.4, w: 42.6, h: 6.8, select: 'entry', value: 'upload', label: 'Upload a photo' },
+      { x: 51.2, y: 36.4, w: 43.0, h: 6.8, select: 'entry', value: 'brand', label: 'Enter brand' },
+      { x: 5.8, y: 47.7, w: 88.2, h: 7.1, toast: 'For this test, use Scan, Upload or Enter brand above.', label: 'Recent item: Nano Puff jacket' },
+      { x: 5.8, y: 56.6, w: 88.2, h: 4.9, toast: 'For this test, use Scan, Upload or Enter brand above.', label: 'Start with a photo of the damage' },
       { x: 9.0, y: 93.8, w: 17.0, h: 5.0, to: 'home', label: 'Home tab' },
       { x: 41.0, y: 93.8, w: 17.0, h: 5.0, toast: 'Repairs tab is not built in this test.', label: 'Repairs tab' },
       { x: 76.0, y: 93.8, w: 17.0, h: 5.0, toast: 'Profile is not built in this test.', label: 'Profile tab' }
@@ -24,7 +35,7 @@ const SCREENS = {
     label: 'Scan',
     step: 'Step 1 · Scan',
     alt: 'Scan care label screen',
-    note: 'Mock scan. Tap the photo button to continue.',
+    note: 'Mock scan. Tap Take photo to continue.',
     hotspots: [
       { ...BACK, to: 'home', label: 'Back' },
       { ...CTA, to: 'confirm', label: 'Take photo', primary: true },
@@ -35,13 +46,13 @@ const SCREENS = {
     label: 'Confirm',
     step: 'Step 2 · Confirm',
     alt: 'Confirm scan result screen',
-    note: 'Mock data. Tap a field to edit it.',
+    note: 'Tap the small edit label on a row, or Looks right to continue.',
     hotspots: [
       { ...BACK, to: 'scan', label: 'Back' },
-      { x: 5.8, y: 37.8, w: 88.4, h: 4.3, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
-      { x: 5.8, y: 42.9, w: 88.4, h: 4.3, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
-      { x: 5.8, y: 48.2, w: 88.4, h: 4.3, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
-      { x: 5.8, y: 53.4, w: 88.4, h: 4.3, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
+      { ...EDIT, y: 37.8, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
+      { ...EDIT, y: 42.9, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
+      { ...EDIT, y: 48.2, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
+      { ...EDIT, y: 53.4, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
       { ...CTA, to: 'describe', label: 'Looks right', primary: true },
       { ...UNDER_CTA, to: 'scan', label: 'Scan again' }
     ]
@@ -50,11 +61,11 @@ const SCREENS = {
     label: 'Describe',
     step: 'Step 3 · Describe',
     alt: 'Describe the repair screen',
-    note: 'Mock photo and note. Tap See repair options.',
+    note: 'Pick a damage type, then tap See repair options.',
     hotspots: [
       { ...BACK, to: 'confirm', label: 'Back' },
       { x: 5.8, y: 19.9, w: 88.4, h: 23.3, toast: 'Photo upload is mocked in this prototype.', label: 'Damage photo area' },
-      { x: 5.8, y: 45.1, w: 63.0, h: 3.8, toast: 'Damage type is prefilled for this scenario.', label: 'Damage type' },
+      ...CHIPS.map(chip => ({ ...chip, select: 'damage', chip: true, dot: false, label: `Damage type: ${chip.value}` })),
       { x: 5.8, y: 49.9, w: 88.4, h: 7.7, toast: 'The note is prefilled for this scenario.', label: 'Damage note' },
       { ...CTA_LOW, to: 'repair', label: 'See repair options', primary: true }
     ]
@@ -63,35 +74,25 @@ const SCREENS = {
     label: 'Repair route',
     step: 'Step 4 · Quote',
     alt: 'Repair route screen',
-    note: 'Mock quote. Open the brand route to continue.',
-    hotspots: [
-      { ...BACK, to: 'describe', label: 'Back' },
-      { x: 5.8, y: 41.2, w: 88.4, h: 9.3, to: 'brand', label: 'Brand repair service', dot: false },
-      { ...CTA_LOW, to: 'brand', label: 'See brand route', primary: true },
-      { x: 5.8, y: 56.0, w: 88.4, h: 5.0, to: 'local', text: 'Or compare a local repairer (mock)', label: 'Compare local repairers' }
-    ]
+    note: 'Select a route, then tap Continue.',
+    html: true,
+    hotspots: []
   },
   brand: {
     label: 'Brand route',
     step: 'Step 5 · Route',
     alt: 'Brand repair service screen',
-    note: 'Mock brand route. Start a repair request.',
-    hotspots: [
-      { ...BACK, to: 'repair', label: 'Back' },
-      { ...CTA, to: 'request', label: 'Start repair request', primary: true },
-      { ...UNDER_CTA, to: 'repair', label: 'Back to options' }
-    ]
+    note: 'Select a repair option, then continue.',
+    html: true,
+    hotspots: []
   },
   local: {
-    label: 'Local shops',
-    step: 'Local · later',
+    label: 'Local repairers',
+    step: 'Step 5 · Local',
     alt: 'Local repairers screen',
-    note: 'Mock local quotes. This is a later feature.',
-    hotspots: [
-      { ...BACK, to: 'repair', label: 'Back' },
-      { ...CTA, to: 'request', label: 'Request quotes', primary: true },
-      { ...UNDER_CTA, to: 'brand', label: 'Compare with brand route' }
-    ]
+    note: 'Select a repairer, then request a quote.',
+    html: true,
+    hotspots: []
   },
   request: {
     label: 'Request sent',
@@ -100,7 +101,7 @@ const SCREENS = {
     note: 'Flow complete. Answer the last question.',
     hotspots: [
       { ...BACK, to: 'home', label: 'Close' },
-      { ...CTA, action: 'feedback', label: 'Track repair' },
+      { ...CTA, action: 'feedback', label: 'Next questions' },
       { ...UNDER_CTA, to: 'home', label: 'Back to home' }
     ]
   }
@@ -127,13 +128,15 @@ const TASKS = [
     title: 'Find cost, time and what to send',
     short: 'Details',
     desc: 'Open the brand route and find the cost, the turnaround, and what to send.',
-    hint: 'On the quote screen, tap “See brand route”.',
+    hint: 'Select a route, then tap Continue.',
     screens: ['brand', 'local', 'request']
   }
 ];
 
 const FORM_URL = String(window.__FORM_URL__ || '').trim();
 const screen = document.getElementById('screen');
+const screenHtml = document.getElementById('screen-html');
+const ctaOverlay = document.getElementById('cta-overlay');
 const hotspotLayer = document.getElementById('hotspots');
 const toast = document.getElementById('toast');
 const hintBubble = document.getElementById('hint-bubble');
@@ -170,6 +173,24 @@ let lastFocus = null;
 let formLoaded = false;
 let taskIndex = 0;
 let lastFeedback = null;
+let homeChoice = 'scan';
+let damageType = 'Seam';
+let routeChoice = 'brand';
+let brandOption = 'mailin';
+let localShop = 'stitch';
+let localFilter = 'All';
+
+const BRAND_OPTIONS = [
+  { id: 'mailin', name: 'Mail-in repair', sub: 'Send it to Patagonia', detail: '€25–40 · 3–4 weeks', cost: '€25–40', time: '3–4 weeks', note: 'Brand confirms' },
+  { id: 'store', name: 'Store drop-off', sub: 'Drop off at a partner store', detail: 'Free assessment · 2–3 weeks', cost: 'Free', time: '2–3 weeks', note: 'Assessment' },
+  { id: 'partner', name: 'Approved partner', sub: 'A vetted local specialist', detail: '€30–45 · 1–2 weeks', cost: '€30–45', time: '1–2 weeks', note: 'Brand-approved' }
+];
+
+const LOCAL_SHOPS = [
+  { id: 'stitch', name: 'Stitch & Seal', tag: 'Seam', meta: '1.2 km · Seam repair · 4.8★', price: 'from €30', time: '1–2 weeks' },
+  { id: 'alpine', name: 'Alpine Repairs', tag: 'Technical', meta: '2.4 km · Technical outerwear · 4.7★', price: 'from €35', time: '1 week' },
+  { id: 'menders', name: 'The Menders', tag: 'Seam', meta: '3.1 km · Seam repair · 4.6★', price: 'from €28', time: '2 weeks' }
+];
 
 function embeddedFormUrl(url) {
   if (!url) return '';
@@ -202,46 +223,259 @@ function navigate(id, record = true, source = 'app') {
 function render(id) {
   current = id;
   const data = SCREENS[id];
-  screen.src = window.__IMAGES__[id] || '';
-  screen.alt = data.alt;
   pageIndex.textContent = 'Screen';
   pageName.textContent = data.label;
   mockNote.textContent = data.note;
   hotspotLayer.innerHTML = '';
+  ctaOverlay.hidden = true;
 
-  data.hotspots.forEach(hotspot => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'hotspot' + (hotspot.text ? ' link-hotspot' : '') + (hotspot.primary ? ' primary' : '') + (hotspot.dot === false ? ' no-dot' : '');
-    button.style.left = `${hotspot.x}%`;
-    button.style.top = `${hotspot.y}%`;
-    button.style.width = `${hotspot.w}%`;
-    button.style.height = `${hotspot.h}%`;
-    button.setAttribute('aria-label', hotspot.label || 'Prototype action');
-    button.title = hotspot.label || '';
-    if (hotspot.text) button.textContent = hotspot.text;
-    if (hotspot.primary) {
-      const tag = document.createElement('span');
-      tag.className = 'next-tag';
-      tag.textContent = 'Next';
-      button.appendChild(tag);
-    }
-    button.addEventListener('click', event => {
-      markTapped(button, event);
-      handleHotspot(hotspot);
+  if (data.html) {
+    screen.hidden = true;
+    screenHtml.hidden = false;
+    screenHtml.innerHTML = '';
+    renderHtmlScreen(id, screenHtml);
+  } else {
+    screenHtml.hidden = true;
+    screenHtml.innerHTML = '';
+    screen.hidden = false;
+    screen.src = window.__IMAGES__[id] || '';
+    screen.alt = data.alt;
+
+    data.hotspots.forEach(hotspot => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'hotspot'
+        + (hotspot.text ? ' link-hotspot' : '')
+        + (hotspot.primary ? ' primary' : '')
+        + (hotspot.select ? ' selectable' : '')
+        + (hotspot.chip ? ' chip-hotspot' : '')
+        + (selectionActive(hotspot) ? ' selected' : '')
+        + (hotspot.dot === false ? ' no-dot' : '');
+      button.style.left = `${hotspot.x}%`;
+      button.style.top = `${hotspot.y}%`;
+      button.style.width = `${hotspot.w}%`;
+      button.style.height = `${hotspot.h}%`;
+      button.dataset.select = hotspot.select || '';
+      button.dataset.value = hotspot.value || '';
+      button.setAttribute('aria-label', hotspot.label || 'Prototype action');
+      button.title = hotspot.label || '';
+      if (hotspot.text) button.textContent = hotspot.text;
+      else if (hotspot.chip) button.textContent = hotspot.value;
+      if (hotspot.primary) {
+        const tag = document.createElement('span');
+        tag.className = 'next-tag';
+        tag.textContent = 'Next';
+        button.appendChild(tag);
+      }
+      button.addEventListener('click', event => {
+        markTapped(button, event);
+        handleHotspot(hotspot);
+      });
+      hotspotLayer.appendChild(button);
     });
-    hotspotLayer.appendChild(button);
-  });
+
+    setupCtaOverlay(id);
+    screen.classList.remove('is-entering');
+    void screen.offsetWidth;
+    screen.classList.add('is-entering');
+  }
 
   backBtn.disabled = historyIndex <= 0;
   finishBanner.hidden = id !== 'request';
   if (id === 'request') {
     setTimeout(() => finishBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 250);
   }
-  screen.classList.remove('is-entering');
-  void screen.offsetWidth;
-  screen.classList.add('is-entering');
   updateTaskbar();
+}
+
+function selectionActive(hotspot) {
+  if (!hotspot.select) return false;
+  if (hotspot.select === 'entry') return homeChoice === hotspot.value;
+  if (hotspot.select === 'damage') return damageType === hotspot.value;
+  return false;
+}
+
+function setSelection(group, value) {
+  if (group === 'entry') homeChoice = value;
+  if (group === 'damage') damageType = value;
+  document.querySelectorAll('.hotspot.selectable').forEach(button => {
+    button.classList.toggle('selected', selectionActive({
+      select: button.dataset.select,
+      value: button.dataset.value
+    }));
+  });
+  updateCtaOverlay();
+}
+
+function setupCtaOverlay(id) {
+  if (id !== 'home' || !SCREENS.home.cta) {
+    ctaOverlay.hidden = true;
+    return;
+  }
+  const cta = SCREENS.home.cta;
+  ctaOverlay.style.left = `${cta.x}%`;
+  ctaOverlay.style.top = `${cta.y}%`;
+  ctaOverlay.style.width = `${cta.w}%`;
+  ctaOverlay.style.height = `${cta.h}%`;
+  ctaOverlay.hidden = false;
+  updateCtaOverlay();
+}
+
+function updateCtaOverlay() {
+  if (current !== 'home') {
+    ctaOverlay.hidden = true;
+    return;
+  }
+  const labels = {
+    scan: 'Continue with scan',
+    upload: 'Continue with photo',
+    brand: 'Continue with brand'
+  };
+  ctaOverlay.innerHTML = `${labels[homeChoice]} <span aria-hidden="true">→</span>`;
+}
+
+function statusBarHtml() {
+  return '<div class="app-status"><span>9:41</span><span class="status-icons"><span class="wifi">···</span><span class="battery"></span></span></div>';
+}
+
+function optionButton(attr, value, title, sub, selected) {
+  return `<button class="option-card${selected ? ' selected' : ''}" data-${attr}="${value}" role="radio" aria-checked="${selected}">`
+    + '<span class="option-mark" aria-hidden="true"></span>'
+    + `<span class="option-main"><strong>${title}</strong><small>${sub}</small></span>`
+    + '</button>';
+}
+
+function renderHtmlScreen(id, root) {
+  if (id === 'repair') renderRepair(root);
+  else if (id === 'brand') renderBrand(root);
+  else if (id === 'local') renderLocal(root);
+}
+
+function renderRepair(root) {
+  const brand = routeChoice === 'brand';
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+      <span class="app-title">Repair route</span>
+      <span class="pill">Quote</span>
+    </header>
+    <div class="app-body">
+      <h1>Good news —<br>it can be repaired.</h1>
+      <p class="lede">Choose a route, then tap Continue.</p>
+      <div class="status-banner"><strong>Repairable</strong><span>A seam repair is a standard fix for this jacket.</span></div>
+      <div class="stat-grid">
+        <div class="stat"><span>Quote estimate</span><strong>€25–40</strong><small>Brand confirms</small></div>
+        <div class="stat"><span>Turnaround</span><strong>3–4 weeks</strong><small>After assessment</small></div>
+      </div>
+      <div class="section-title">Choose a route</div>
+      <div class="option-list" role="radiogroup" aria-label="Repair route">
+        ${optionButton('route', 'brand', 'Brand repair service', 'Patagonia · Mail-in · €25–40 · 3–4 weeks', brand)}
+        ${optionButton('route', 'local', 'Local repairers', '3 nearby · from €28 · 1–2 weeks', !brand)}
+      </div>
+      <p class="fine">Price is an estimate. The brand confirms the final quote after assessment. Local shop data is mocked for this test.</p>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="continue">Continue with ${brand ? 'brand' : 'local'} →</button>
+    </footer>`;
+
+  root.querySelectorAll('[data-route]').forEach(button => {
+    button.addEventListener('click', () => { routeChoice = button.dataset.route; render(current); });
+  });
+  root.querySelector('[data-act="back"]').addEventListener('click', back);
+  root.querySelector('[data-act="continue"]').addEventListener('click', () => {
+    navigate(routeChoice === 'brand' ? 'brand' : 'local');
+  });
+}
+
+function renderBrand(root) {
+  const option = BRAND_OPTIONS.find(item => item.id === brandOption) || BRAND_OPTIONS[0];
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+      <span class="app-title">Brand route</span>
+      <span class="pill">Patagonia</span>
+    </header>
+    <div class="app-body">
+      <h1>Patagonia repair service</h1>
+      <div class="tag-row"><span class="tag">Brand-approved</span><span class="tag alt">Mail-in</span></div>
+      <div class="stat-grid">
+        <div class="stat"><span>Cost</span><strong>${option.cost}</strong><small>${option.note}</small></div>
+        <div class="stat"><span>Time</span><strong>${option.time}</strong><small>After assessment</small></div>
+      </div>
+      <div class="section-title">Choose a repair option</div>
+      <div class="option-list" role="radiogroup" aria-label="Repair option">
+        ${BRAND_OPTIONS.map(item => optionButton(
+          'option', item.id, item.name,
+          `${item.sub} · ${item.detail}`,
+          brandOption === item.id
+        )).join('')}
+      </div>
+      <div class="section-title">What happens next</div>
+      <div class="steps">
+        ${['Send', 'Assess', 'Repair', 'Return'].map((step, index) => `<span class="step"><b>${index + 1}</b>${step}</span>`).join('')}
+      </div>
+      <div class="section-title">What to send</div>
+      <ul class="checklist">
+        <li>Jacket, clean and dry</li>
+        <li>Printed repair form</li>
+        <li>Proof of purchase, if available</li>
+      </ul>
+      <p class="source">Source: Patagonia repair page · 29 Nov 2026. Mock data.</p>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="continue">Start repair request →</button>
+    </footer>`;
+
+  root.querySelectorAll('[data-option]').forEach(button => {
+    button.addEventListener('click', () => { brandOption = button.dataset.option; render(current); });
+  });
+  root.querySelector('[data-act="back"]').addEventListener('click', back);
+  root.querySelector('[data-act="continue"]').addEventListener('click', () => navigate('request'));
+}
+
+function renderLocal(root) {
+  const shops = LOCAL_SHOPS.filter(shop => localFilter === 'All' || shop.tag === localFilter);
+  if (!shops.some(shop => shop.id === localShop)) localShop = shops[0] ? shops[0].id : '';
+  const selected = LOCAL_SHOPS.find(shop => shop.id === localShop);
+  root.innerHTML = `
+    ${statusBarHtml()}
+    <header class="app-head">
+      <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+      <span class="app-title">Local repairers</span>
+      <span class="pill">5 km</span>
+    </header>
+    <div class="app-body">
+      <h1>${shops.length} repairer${shops.length === 1 ? '' : 's'} near you</h1>
+      <p class="lede">Specialists who work with technical fabrics.</p>
+      <div class="chip-row" role="group" aria-label="Filter by specialty">
+        ${['All', 'Seam', 'Technical'].map(filter => `<button class="chip${localFilter === filter ? ' selected' : ''}" data-filter="${filter}">${filter}</button>`).join('')}
+      </div>
+      <div class="option-list" role="radiogroup" aria-label="Local repairer">
+        ${shops.map(shop => optionButton(
+          'shop', shop.id, shop.name,
+          `${shop.meta} · ${shop.price} · ${shop.time}`,
+          localShop === shop.id
+        )).join('')}
+      </div>
+      <p class="selected-note">Selected: <strong>${selected ? selected.name : 'none'}</strong></p>
+      <p class="fine">Prices are estimates. Each repairer confirms after seeing the item. Shop details are mock for this test.</p>
+    </div>
+    <footer class="app-cta">
+      <button class="cta-btn" data-act="continue"${selected ? '' : ' disabled'}>${selected ? 'Request quote' : 'Choose a repairer'} →</button>
+    </footer>`;
+
+  root.querySelectorAll('[data-filter]').forEach(button => {
+    button.addEventListener('click', () => { localFilter = button.dataset.filter; render(current); });
+  });
+  root.querySelectorAll('[data-shop]').forEach(button => {
+    button.addEventListener('click', () => { localShop = button.dataset.shop; render(current); });
+  });
+  root.querySelector('[data-act="back"]').addEventListener('click', back);
+  root.querySelector('[data-act="continue"]').addEventListener('click', () => {
+    if (localShop) navigate('request');
+  });
 }
 
 function markTapped(button, event) {
@@ -263,7 +497,9 @@ function back() {
 }
 
 function handleHotspot(hotspot) {
-  if (hotspot.to) {
+  if (hotspot.select) {
+    setSelection(hotspot.select, hotspot.value);
+  } else if (hotspot.to) {
     navigate(hotspot.to);
   } else if (hotspot.action === 'edit') {
     openEdit(hotspot);
@@ -641,9 +877,16 @@ document.getElementById('finish-feedback').addEventListener('click', openFeedbac
 document.getElementById('make-link').addEventListener('click', makeShareLink);
 document.getElementById('copy-link').addEventListener('click', copyLink);
 document.getElementById('phone').addEventListener('click', event => {
-  if (!event.target.closest('.hotspot')) {
-    showToast('Tap a highlighted option to continue.');
-  }
+  if (event.target.closest('.hotspot') || event.target.closest('#screen-html')) return;
+  showToast('Tap a highlighted option to continue.');
+});
+ctaOverlay.addEventListener('click', event => {
+  event.stopPropagation();
+  if (current !== 'home') return;
+  navigate(homeChoice === 'scan' ? 'scan' : 'confirm');
+});
+screenHtml.addEventListener('click', event => {
+  event.stopPropagation();
 });
 document.getElementById('facilitator-btn').addEventListener('click', toggleModerator);
 document.getElementById('moderator-close').addEventListener('click', toggleModerator);
