@@ -261,8 +261,9 @@ let altChoice = 'alt-repair-cafe';
 
 const BRAND_OPTIONS = [
   { id: 'mailin', name: 'Mail-in repair', sub: 'Send it to Patagonia', detail: '€25–40 · 3–4 weeks', cost: '€25–40', time: '3–4 weeks', note: 'Brand confirms' },
-  { id: 'store', name: 'Store drop-off', sub: 'Drop off at a partner store', detail: 'Price not listed · 2–3 weeks', cost: 'Not listed', time: '2–3 weeks', note: 'Ask the store' },
-  { id: 'partner', name: 'Approved partner', sub: 'A vetted local specialist', detail: '€30–45 · 1–2 weeks', cost: '€30–45', time: '1–2 weeks', note: 'Brand-approved' }
+  { id: 'store', name: 'Store drop-off', sub: 'Drop off at a partner store', detail: '€18–33 · 2–3 weeks', cost: '€18–33', time: '2–3 weeks', note: 'Brand confirms' },
+  { id: 'courier', name: 'Same-day courier', sub: 'Courier picks it up today', detail: '€20–35 · 3–4 weeks', cost: '€20–35', time: '3–4 weeks', note: 'Brand confirms' },
+  { id: 'partner', name: 'Brand-approved partner', sub: 'A vetted local specialist', detail: '€22–37 · 1–2 weeks', cost: '€22–37', time: '1–2 weeks', note: 'Brand-approved' }
 ];
 
 const LOCAL_SHOPS = [
