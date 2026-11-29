@@ -6,6 +6,18 @@ Publish `index.html` as a GitHub Pages site. Testers open one URL, tap through t
 
 Preview locally by opening `publish/index.html` directly in a browser. It is a single 1.4 MB file with all screens inlined. Upload that same file to GitHub Pages.
 
+## How the tester shell works
+
+The prototype guides the tester through three tasks so the session is consistent:
+
+1. **Understand the app** — the tester says what they think it does, then taps Scan.
+2. **Get a repair quote** — scan, confirm the item, describe the damage, see the quote.
+3. **Find cost, time and what to send** — open the brand route and read the details.
+
+The shell shows one task at a time with a progress dot row. The old Forward/skip button is gone, so testers cannot jump ahead; Back and Restart stay available. A **Need a hint?** button reveals the next tap, and a **Facilitator** panel can jump to any screen, turn tap hints on, export feedback, or restart the flow.
+
+At the end, the tester answers **“Would you continue with a repair?”** and the feedback form. Feedback is saved in `localStorage` on the tester device; use **Facilitator → Download feedback (N)** to export a JSON file after each session. If `FORM_URL` is set, the Google Form replaces the built-in form and results land in Google Sheets instead.
+
 ## Before publishing
 
 Create the Google Form with these questions:
@@ -46,4 +58,4 @@ Open the link on a phone before sharing it. The page is public, so use participa
 ## Tester message
 
 > Open this link on your phone: LINK
-> Tap through the Repair Finder mock, then answer 7 quick questions at the end. About 5 minutes. Everything is mocked.
+> You will see three short tasks. Use the Repair Finder mock the way you normally would, then answer a few quick questions at the end. About 4–5 minutes. Everything is mocked.

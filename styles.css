@@ -590,3 +590,218 @@ textarea { resize: vertical; }
   .modal-card.feedback-card { height: 94vh; max-height: 94vh; }
   .feedback-frame { min-height: 0; height: auto; }
 }
+
+/* ---------- Tester shell (guided UX) ---------- */
+
+body {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taskbar {
+  width: min(640px, calc(100vw - 24px));
+  margin: 6px auto 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid rgba(31, 61, 51, .16);
+  border-radius: 16px;
+  background: rgba(251, 247, 237, .96);
+  box-shadow: 0 8px 24px rgba(31, 61, 51, .08);
+}
+
+.task-main { flex: 1; min-width: 0; }
+
+.task-kicker {
+  margin: 0;
+  color: var(--orange);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.task-kicker strong { color: var(--orange); }
+
+#task-title {
+  margin: 2px 0 2px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+#task-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.task-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.task-dots { display: flex; gap: 5px; }
+
+.task-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: transparent;
+}
+
+.task-dot.done {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.task-dot.current {
+  border-color: var(--orange);
+  background: var(--orange-soft);
+  box-shadow: 0 0 0 3px rgba(168, 90, 50, .15);
+}
+
+.task-side .mini-btn {
+  padding: 5px 8px;
+  font-size: 9px;
+}
+
+.phone {
+  width: min(390px, 92vw, max(230px, calc((100dvh - 290px) * 520 / 1125)));
+}
+
+.stage { padding: 8px 14px; }
+
+.screen.is-entering { animation: screen-in .22s ease-out; }
+
+@keyframes screen-in {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+
+.hotspot {
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(31, 61, 51, .28);
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple .5s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to { transform: translate(-50%, -50%) scale(16); opacity: 0; }
+}
+
+body.hints-on .hotspot.primary {
+  border-color: var(--orange);
+  animation: hotspot-pulse 1.4s ease-out 0s 3;
+}
+
+@keyframes hotspot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(168, 90, 50, .4); }
+  70% { box-shadow: 0 0 0 10px rgba(168, 90, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 90, 50, 0); }
+}
+
+.hint-bubble {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  z-index: 6;
+  max-width: 82%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+  transform: translateX(-50%) translateY(-6px);
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+
+.hint-bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.intro-foot {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.feedback-native {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+
+.feedback-native .rating-grid { margin-top: 4px; }
+
+.feedback-native .field-label { margin-top: 12px; }
+
+.feedback-native textarea { font-family: inherit; }
+
+.decision-card .modal-actions { margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .taskbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 8px 10px;
+  }
+  .task-side {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #task-title { font-size: 13px; }
+  #task-desc { font-size: 10px; }
+  .phone { width: min(390px, 92vw, max(230px, calc((100dvh - 320px) * 520 / 1125))); }
+}
+
+.moderator {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .moderator {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 24px);
+  }
+}

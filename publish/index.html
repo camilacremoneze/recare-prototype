@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf7ed">
-  <meta name="description" content="Repair Finder clickable prototype with a short feedback form.">
+  <meta name="description" content="Repair Finder clickable prototype with guided tester tasks and a short feedback form.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3d33'/%3E%3Cpath d='M20 34l8 8 16-18' stroke='%23fbf7ed' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <title>Repair Finder — Clickable Prototype</title>
   <style>
@@ -601,65 +601,322 @@ textarea { resize: vertical; }
   .feedback-frame { min-height: 0; height: auto; }
 }
 
+/* ---------- Tester shell (guided UX) ---------- */
+
+body {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taskbar {
+  width: min(640px, calc(100vw - 24px));
+  margin: 6px auto 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid rgba(31, 61, 51, .16);
+  border-radius: 16px;
+  background: rgba(251, 247, 237, .96);
+  box-shadow: 0 8px 24px rgba(31, 61, 51, .08);
+}
+
+.task-main { flex: 1; min-width: 0; }
+
+.task-kicker {
+  margin: 0;
+  color: var(--orange);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.task-kicker strong { color: var(--orange); }
+
+#task-title {
+  margin: 2px 0 2px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+#task-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.task-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.task-dots { display: flex; gap: 5px; }
+
+.task-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: transparent;
+}
+
+.task-dot.done {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.task-dot.current {
+  border-color: var(--orange);
+  background: var(--orange-soft);
+  box-shadow: 0 0 0 3px rgba(168, 90, 50, .15);
+}
+
+.task-side .mini-btn {
+  padding: 5px 8px;
+  font-size: 9px;
+}
+
+.phone {
+  width: min(390px, 92vw, max(230px, calc((100dvh - 290px) * 520 / 1125)));
+}
+
+.stage { padding: 8px 14px; }
+
+.screen.is-entering { animation: screen-in .22s ease-out; }
+
+@keyframes screen-in {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+
+.hotspot {
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(31, 61, 51, .28);
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple .5s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to { transform: translate(-50%, -50%) scale(16); opacity: 0; }
+}
+
+body.hints-on .hotspot.primary {
+  border-color: var(--orange);
+  animation: hotspot-pulse 1.4s ease-out 0s 3;
+}
+
+@keyframes hotspot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(168, 90, 50, .4); }
+  70% { box-shadow: 0 0 0 10px rgba(168, 90, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 90, 50, 0); }
+}
+
+.hint-bubble {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  z-index: 6;
+  max-width: 82%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+  transform: translateX(-50%) translateY(-6px);
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+
+.hint-bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.intro-foot {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.feedback-native {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+
+.feedback-native .rating-grid { margin-top: 4px; }
+
+.feedback-native .field-label { margin-top: 12px; }
+
+.feedback-native textarea { font-family: inherit; }
+
+.decision-card .modal-actions { margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .taskbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 8px 10px;
+  }
+  .task-side {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #task-title { font-size: 13px; }
+  #task-desc { font-size: 10px; }
+  .phone { width: min(390px, 92vw, max(230px, calc((100dvh - 320px) * 520 / 1125))); }
+}
+
+.moderator {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .moderator {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 24px);
+  }
+}
+
   </style>
 </head>
-<body class="hints-on">
+<body class="hints-off">
   <header class="topbar">
-    <div class="brand">Repair Finder <span>prototype</span></div>
-    <div class="mock-badge">MOCK DATA</div>
+    <div class="brand">Re:Care <span>Repair Finder · prototype</span></div>
+    <div class="top-actions">
+      <div class="mock-badge">MOCK DATA</div>
+      <button id="facilitator-btn" class="mini-btn" type="button" aria-pressed="false" aria-controls="moderator">Facilitator</button>
+    </div>
   </header>
+
+  <section id="taskbar" class="taskbar" aria-live="polite">
+    <div class="task-main">
+      <p class="task-kicker"><span id="task-kicker">Task <strong id="task-num">1</strong> of <span id="task-total">3</span></span></p>
+      <h2 id="task-title">Understand the app</h2>
+      <p id="task-desc">Look at the home screen. In your own words, what do you think this app does?</p>
+    </div>
+    <div class="task-side">
+      <div id="task-dots" class="task-dots" aria-hidden="true"></div>
+      <button id="task-hint-btn" class="mini-btn" type="button">Need a hint?</button>
+    </div>
+  </section>
 
   <main class="stage">
     <div class="phone" id="phone">
       <img id="screen" class="screen" alt="Repair Finder prototype screen">
       <div id="hotspots" class="hotspots"></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="hint-bubble" class="hint-bubble" role="status" aria-live="polite" hidden></div>
     </div>
   </main>
 
   <section class="controls" aria-label="Prototype navigation">
-    <div id="finish-banner" class="finish-banner" hidden>
-      <span>You finished the flow.</span>
-      <button id="finish-feedback" class="primary-btn small" type="button">Give feedback</button>
-    </div>
     <div class="nav-row">
       <button id="back-btn" class="nav-btn" type="button" aria-label="Go back">← Back</button>
       <div class="page-info">
-        <strong id="page-index">Page 1 of 8</strong>
+        <strong id="page-index">Start</strong>
         <span id="page-name">Home</span>
       </div>
-      <button id="forward-btn" class="nav-btn" type="button" aria-label="Go forward">Forward →</button>
+      <button id="reset-btn" class="nav-btn" type="button" aria-label="Restart the test">Restart</button>
     </div>
     <div class="meta-row">
-      <span id="mock-note" class="mock-note">Mock: tap a dashed area to start.</span>
+      <span id="mock-note" class="mock-note">Tap inside the phone. Use Back if you get lost.</span>
       <div class="meta-actions">
-        <button id="hints-btn" class="mini-btn" type="button">Hints: on</button>
         <button id="help-btn" class="mini-btn" type="button" aria-label="How to use this prototype">?</button>
         <button id="feedback-btn" class="mini-btn primary" type="button">Feedback</button>
-        <button id="reset-btn" class="mini-btn" type="button">Reset</button>
       </div>
     </div>
   </section>
 
+  <aside id="moderator" class="moderator" hidden aria-label="Facilitator tools">
+    <div class="moderator-head">
+      <strong>Facilitator</strong>
+      <button id="moderator-close" type="button" aria-label="Close facilitator tools">×</button>
+    </div>
+    <p class="current-screen">Jump to a screen (does not count as task success):</p>
+    <div id="screen-buttons" class="screen-buttons"></div>
+    <button id="hints-toggle" class="reset-btn" type="button">Show tap hints: off</button>
+    <button id="export-results" class="reset-btn" type="button">Download feedback (0)</button>
+    <button id="reset-test" class="reset-btn" type="button">Restart tester flow</button>
+    <p class="hint">Hints outline everything tappable. Keep them off for a clean test. Feedback is saved on this device; download it after each session.</p>
+  </aside>
+
   <div id="intro" class="modal">
     <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <p class="eyebrow">Repair Finder · clickable mock</p>
-      <h2 id="intro-title">Tap through the repair flow</h2>
-      <p class="modal-note">Tap the dashed areas. Use Back if you get lost. Everything is mocked.</p>
-      <button id="intro-start" class="primary-btn" type="button">Start</button>
+      <p class="eyebrow">Repair Finder · clickable prototype</p>
+      <h2 id="intro-title">Your jacket needs a repair</h2>
+      <p class="modal-note">The seam on your Patagonia Nano Puff is coming apart. Use the app the way you would if this happened to you. Everything is simulated.</p>
+      <ol class="intro-list">
+        <li>Look around and tell us what you think the app does.</li>
+        <li>Scan the care label, check the item, describe the damage, and see the quote.</li>
+        <li>Find the cost, the turnaround, and what to send.</li>
+      </ol>
+      <p class="intro-foot">3 short tasks · about 4 minutes · no account needed</p>
+      <button id="intro-start" class="primary-btn" type="button">Start task 1</button>
     </div>
   </div>
 
   <div id="edit-modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-title">
       <h2 id="edit-title">Edit field</h2>
-      <p class="modal-note">This is a mock. In the real app, the field would update.</p>
+      <p class="modal-note">This is a mock. In the real app, the field would update and the quote would recalculate.</p>
       <label class="sr-only" for="edit-input">Value</label>
       <input id="edit-input" type="text">
       <div class="modal-actions">
         <button id="edit-cancel" class="ghost-btn" type="button">Cancel</button>
         <button id="edit-save" class="primary-btn" type="button">Save</button>
       </div>
+    </div>
+  </div>
+
+  <div id="decision-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="decision-title">
+      <p class="eyebrow">All tasks complete</p>
+      <h2 id="decision-title">Would you continue with a repair?</h2>
+      <p class="modal-note">If this were your jacket, would you use this route the next time something breaks?</p>
+      <div class="modal-actions wrap">
+        <button id="decision-yes" class="primary-btn" type="button">Yes, I would continue</button>
+        <button id="decision-no" class="ghost-btn" type="button">No / not sure</button>
+      </div>
+      <p id="decision-note" class="hint" hidden></p>
     </div>
   </div>
 
@@ -672,9 +929,37 @@ textarea { resize: vertical; }
         </div>
         <button id="feedback-close" class="close-btn" type="button" aria-label="Close feedback">×</button>
       </div>
-      <p class="feedback-copy">Six short questions. No email required.</p>
+      <p class="feedback-copy">A few short questions. No email required.</p>
       <iframe id="feedback-frame" class="feedback-frame" title="Repair Finder feedback form" loading="lazy" hidden></iframe>
-      <div id="feedback-empty" class="feedback-empty">The feedback form is not connected yet.</div>
+      <form id="feedback-native" class="feedback-native" novalidate>
+        <div class="rating-grid">
+          <label>Participant ID or initials (optional)
+            <input id="fb-id" type="text" autocomplete="off" maxlength="20">
+          </label>
+          <span></span>
+          <label>It was easy to understand what the app does.
+            <select id="fb-understand"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>The scan and confirm steps were easy to follow.
+            <select id="fb-scan"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>I understood the repair cost and time.
+            <select id="fb-cost"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>I trust the route and quote enough to continue.
+            <select id="fb-trust"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+        </div>
+        <label class="field-label" for="fb-confusing">What was the most confusing part?</label>
+        <textarea id="fb-confusing" rows="2" maxlength="280"></textarea>
+        <label class="field-label" for="fb-trust-more">What would make you trust or use it more?</label>
+        <textarea id="fb-trust-more" rows="2" maxlength="280"></textarea>
+        <div class="modal-actions">
+          <button id="feedback-submit" class="primary-btn" type="submit">Send feedback</button>
+        </div>
+        <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="feedback-empty" class="feedback-empty" hidden>The feedback form is not available on this device.</div>
     </div>
   </div>
 
@@ -695,14 +980,15 @@ textarea { resize: vertical; }
 const SCREENS = {
   home: {
     label: 'Home',
+    step: 'Start',
     alt: 'Repair Finder home screen',
-    note: 'Mock: tap a dashed area to start.',
+    note: 'Tap inside the phone. Use Back if you get lost.',
     hotspots: [
-      { x: 5.5, y: 26.0, w: 88.5, h: 6.8, to: 'scan', label: 'Scan care label' },
-      { x: 5.5, y: 36.2, w: 42.0, h: 8.2, to: 'confirm', label: 'Upload a photo' },
-      { x: 50.5, y: 36.2, w: 43.5, h: 8.2, to: 'confirm', label: 'Enter brand' },
-      { x: 5.5, y: 47.5, w: 88.5, h: 7.5, to: 'repair', label: 'Recent item: Nano Puff jacket' },
-      { x: 5.5, y: 56.0, w: 88.5, h: 6.0, to: 'describe', label: 'Start with a photo of the damage' },
+      { x: 5.5, y: 27.2, w: 88.5, h: 7.6, to: 'scan', label: 'Scan care label', primary: true },
+      { x: 5.5, y: 36.4, w: 42.0, h: 7.8, to: 'confirm', label: 'Upload a photo' },
+      { x: 50.5, y: 36.4, w: 43.5, h: 7.8, to: 'confirm', label: 'Enter brand' },
+      { x: 5.5, y: 47.6, w: 88.5, h: 7.2, to: 'repair', label: 'Recent item: Nano Puff jacket' },
+      { x: 5.5, y: 56.4, w: 88.5, h: 5.6, to: 'describe', label: 'Start with a photo of the damage' },
       { x: 7.0, y: 93.8, w: 18.0, h: 5.0, to: 'home', label: 'Home tab' },
       { x: 41.0, y: 93.8, w: 18.0, h: 5.0, toast: 'Repairs tab is not built in this test.', label: 'Repairs tab' },
       { x: 75.0, y: 93.8, w: 20.0, h: 5.0, toast: 'Profile is not built in this test.', label: 'Profile tab' }
@@ -710,110 +996,151 @@ const SCREENS = {
   },
   scan: {
     label: 'Scan',
+    step: 'Step 1 · Scan',
     alt: 'Scan care label screen',
-    note: 'Mock scan. Tap Take photo to continue.',
+    note: 'Mock scan. Tap the photo button to continue.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'home', label: 'Back' },
-      { x: 5.5, y: 88.5, w: 88.5, h: 4.8, to: 'confirm', label: 'Take photo' },
-      { x: 35.0, y: 94.4, w: 30.0, h: 2.2, to: 'confirm', label: 'Enter details instead' }
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Back' },
+      { x: 5.5, y: 88.4, w: 88.5, h: 4.9, to: 'confirm', label: 'Take photo', primary: true },
+      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'confirm', label: 'Enter details instead' }
     ]
   },
   confirm: {
     label: 'Confirm',
+    step: 'Step 2 · Confirm',
     alt: 'Confirm scan result screen',
     note: 'Mock data. Tap a field to edit it.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'scan', label: 'Back' },
-      { x: 4.0, y: 38.8, w: 90.0, h: 5.1, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
-      { x: 4.0, y: 45.0, w: 90.0, h: 5.1, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
-      { x: 4.0, y: 51.2, w: 90.0, h: 5.1, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
-      { x: 4.0, y: 57.4, w: 90.0, h: 5.1, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
-      { x: 5.5, y: 87.6, w: 88.5, h: 4.8, to: 'describe', label: 'Looks right' },
-      { x: 35.0, y: 94.3, w: 30.0, h: 2.2, to: 'scan', label: 'Scan again' }
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'scan', label: 'Back' },
+      { x: 4.0, y: 38.7, w: 90.0, h: 5.1, action: 'edit', field: 'Brand', value: 'Patagonia', label: 'Edit brand' },
+      { x: 4.0, y: 44.9, w: 90.0, h: 5.1, action: 'edit', field: 'Item', value: 'Nano Puff Jacket', label: 'Edit item' },
+      { x: 4.0, y: 51.1, w: 90.0, h: 5.1, action: 'edit', field: 'Fabric', value: 'Recycled polyester', label: 'Edit fabric' },
+      { x: 4.0, y: 57.3, w: 90.0, h: 5.1, action: 'edit', field: 'Care', value: 'Machine wash cold', label: 'Edit care' },
+      { x: 5.5, y: 87.6, w: 88.5, h: 4.9, to: 'describe', label: 'Looks right', primary: true },
+      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'scan', label: 'Scan again' }
     ]
   },
   describe: {
     label: 'Describe',
+    step: 'Step 3 · Describe',
     alt: 'Describe the repair screen',
     note: 'Mock photo and note. Tap See repair options.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'confirm', label: 'Back' },
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'confirm', label: 'Back' },
       { x: 5.5, y: 20.0, w: 88.5, h: 21.0, toast: 'Photo upload is mocked in this prototype.', label: 'Damage photo area' },
       { x: 5.5, y: 42.8, w: 88.5, h: 5.2, toast: 'Damage type is prefilled for this scenario.', label: 'Damage type' },
       { x: 5.5, y: 49.8, w: 88.5, h: 8.6, toast: 'The note is prefilled for this scenario.', label: 'Damage note' },
-      { x: 5.5, y: 88.2, w: 88.5, h: 5.2, to: 'repair', label: 'See repair options' }
+      { x: 5.5, y: 88.2, w: 88.5, h: 5.2, to: 'repair', label: 'See repair options', primary: true }
     ]
   },
   repair: {
     label: 'Repair route',
+    step: 'Step 4 · Quote',
     alt: 'Repair route screen',
-    note: 'Mock quote. Choose the brand route or the local mock.',
+    note: 'Mock quote. Open the brand route to continue.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'describe', label: 'Back' },
-      { x: 5.5, y: 42.0, w: 88.5, h: 11.2, to: 'brand', label: 'Brand repair service' },
-      { x: 5.5, y: 88.0, w: 88.5, h: 5.0, to: 'brand', label: 'See brand route' },
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'describe', label: 'Back' },
+      { x: 5.5, y: 42.2, w: 88.5, h: 10.6, to: 'brand', label: 'Brand repair service' },
+      { x: 5.5, y: 88.0, w: 88.5, h: 5.0, to: 'brand', label: 'See brand route', primary: true },
       { x: 5.5, y: 62.8, w: 88.5, h: 5.2, to: 'local', text: 'Or compare a local repairer (mock)', label: 'Compare local repairers' }
     ]
   },
   brand: {
     label: 'Brand route',
+    step: 'Step 5 · Route',
     alt: 'Brand repair service screen',
     note: 'Mock brand route. Start a repair request.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'repair', label: 'Back' },
-      { x: 5.5, y: 87.4, w: 88.5, h: 5.2, to: 'request', label: 'Start repair request' },
-      { x: 35.0, y: 94.4, w: 30.0, h: 2.2, to: 'repair', label: 'Back to options' }
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'repair', label: 'Back' },
+      { x: 5.5, y: 87.4, w: 88.5, h: 5.3, to: 'request', label: 'Start repair request', primary: true },
+      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'repair', label: 'Back to options' }
     ]
   },
   local: {
     label: 'Local shops',
+    step: 'Local · later',
     alt: 'Local repairers screen',
-    note: 'Mock local quotes. Request quotes to continue.',
+    note: 'Mock local quotes. This is a later feature.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'repair', label: 'Back' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, to: 'request', label: 'Request quotes' },
-      { x: 35.0, y: 95.0, w: 30.0, h: 2.2, to: 'brand', label: 'Compare with brand route' }
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'repair', label: 'Back' },
+      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, to: 'request', label: 'Request quotes', primary: true },
+      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'brand', label: 'Compare with brand route' }
     ]
   },
   request: {
     label: 'Request sent',
+    step: 'Complete',
     alt: 'Request sent screen',
-    note: 'Flow complete. Tap Give feedback.',
+    note: 'Flow complete. Answer the last question.',
     hotspots: [
-      { x: 5.0, y: 5.0, w: 9.0, h: 4.8, to: 'home', label: 'Close' },
-      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, toast: 'Tracking is a later feature.', label: 'Track repair' },
-      { x: 38.0, y: 95.0, w: 24.0, h: 2.2, to: 'home', label: 'Back to home' }
+      { x: 3.5, y: 4.4, w: 12.0, h: 5.8, to: 'home', label: 'Close' },
+      { x: 5.5, y: 89.4, w: 88.5, h: 5.0, action: 'decision', label: 'Track repair', primary: true },
+      { x: 34.0, y: 95.2, w: 32.0, h: 2.6, to: 'home', label: 'Back to home' }
     ]
   }
 };
 
 const ORDER = ['home', 'scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'request'];
+
+const TASKS = [
+  {
+    title: 'Understand the app',
+    desc: 'Look at the home screen. In your own words, what do you think this app does?',
+    hint: 'Start by tapping “Scan care label”.',
+    screens: ['scan', 'confirm', 'describe', 'repair', 'brand', 'local', 'request']
+  },
+  {
+    title: 'Get a repair quote',
+    desc: 'Scan the label, check the item, describe the damage, then see the quote.',
+    hint: 'Scan → “Looks right” → “See repair options”.',
+    screens: ['repair', 'brand', 'local', 'request']
+  },
+  {
+    title: 'Find cost, time and what to send',
+    desc: 'Open the brand route and find the cost, the turnaround, and what to send.',
+    hint: 'On the quote screen, tap “See brand route”.',
+    screens: ['brand', 'local', 'request']
+  }
+];
+
 const FORM_URL = String(window.__FORM_URL__ || '').trim();
 const screen = document.getElementById('screen');
 const hotspotLayer = document.getElementById('hotspots');
 const toast = document.getElementById('toast');
+const hintBubble = document.getElementById('hint-bubble');
 const backBtn = document.getElementById('back-btn');
-const forwardBtn = document.getElementById('forward-btn');
 const pageIndex = document.getElementById('page-index');
 const pageName = document.getElementById('page-name');
 const mockNote = document.getElementById('mock-note');
-const hintsBtn = document.getElementById('hints-btn');
-const finishBanner = document.getElementById('finish-banner');
 const introModal = document.getElementById('intro');
 const editModal = document.getElementById('edit-modal');
 const editTitle = document.getElementById('edit-title');
 const editInput = document.getElementById('edit-input');
+const decisionModal = document.getElementById('decision-modal');
+const decisionNote = document.getElementById('decision-note');
 const feedbackModal = document.getElementById('feedback-modal');
 const feedbackFrame = document.getElementById('feedback-frame');
+const feedbackNative = document.getElementById('feedback-native');
 const feedbackEmpty = document.getElementById('feedback-empty');
+const feedbackStatus = document.getElementById('feedback-status');
+const taskTitle = document.getElementById('task-title');
+const taskDesc = document.getElementById('task-desc');
+const taskKicker = document.getElementById('task-kicker');
+const taskDots = document.getElementById('task-dots');
+const taskHintBtn = document.getElementById('task-hint-btn');
+const moderator = document.getElementById('moderator');
 
 let current = 'home';
 let history = ['home'];
 let historyIndex = 0;
 let toastTimer = null;
+let hintTimer = null;
 let editField = '';
 let lastFocus = null;
 let formLoaded = false;
+let taskIndex = 0;
+let decisionShown = false;
+let decision = '';
 
 function embeddedFormUrl(url) {
   if (!url) return '';
@@ -830,15 +1157,18 @@ function preload() {
   });
 }
 
-function navigate(id, record = true) {
+function navigate(id, record = true, source = 'app') {
   if (!SCREENS[id]) return;
   hideToast();
+  hideHint();
   if (record) {
     history = history.slice(0, historyIndex + 1);
     if (history[history.length - 1] !== id) history.push(id);
     historyIndex = history.length - 1;
   }
   render(id);
+  if (source === 'app') completeTasksFor(id);
+  if (id === 'request' && taskIndex >= TASKS.length) maybeAskDecision();
 }
 
 function render(id) {
@@ -846,15 +1176,15 @@ function render(id) {
   const data = SCREENS[id];
   screen.src = window.__IMAGES__[id] || '';
   screen.alt = data.alt;
+  pageIndex.textContent = data.step;
   pageName.textContent = data.label;
-  pageIndex.textContent = `Page ${ORDER.indexOf(id) + 1} of ${ORDER.length}`;
   mockNote.textContent = data.note;
   hotspotLayer.innerHTML = '';
 
   data.hotspots.forEach(hotspot => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = hotspot.text ? 'hotspot link-hotspot' : 'hotspot';
+    button.className = 'hotspot' + (hotspot.text ? ' link-hotspot' : '') + (hotspot.primary ? ' primary' : '');
     button.style.left = `${hotspot.x}%`;
     button.style.top = `${hotspot.y}%`;
     button.style.width = `${hotspot.w}%`;
@@ -862,26 +1192,35 @@ function render(id) {
     button.setAttribute('aria-label', hotspot.label || 'Prototype action');
     button.title = hotspot.label || '';
     if (hotspot.text) button.textContent = hotspot.text;
-    button.addEventListener('click', () => handleHotspot(hotspot));
+    button.addEventListener('click', event => {
+      markTapped(button, event);
+      handleHotspot(hotspot);
+    });
     hotspotLayer.appendChild(button);
   });
 
   backBtn.disabled = historyIndex <= 0;
-  forwardBtn.disabled = historyIndex >= history.length - 1;
-  finishBanner.hidden = id !== 'request';
+  screen.classList.remove('is-entering');
+  void screen.offsetWidth;
+  screen.classList.add('is-entering');
+  updateTaskbar();
+}
+
+function markTapped(button, event) {
+  const rect = button.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  ripple.style.left = `${event.clientX - rect.left}px`;
+  ripple.style.top = `${event.clientY - rect.top}px`;
+  button.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 520);
 }
 
 function back() {
   if (historyIndex <= 0) return;
   historyIndex -= 1;
   hideToast();
-  render(history[historyIndex]);
-}
-
-function forward() {
-  if (historyIndex >= history.length - 1) return;
-  historyIndex += 1;
-  hideToast();
+  hideHint();
   render(history[historyIndex]);
 }
 
@@ -890,11 +1229,98 @@ function handleHotspot(hotspot) {
     navigate(hotspot.to);
   } else if (hotspot.action === 'edit') {
     openEdit(hotspot);
+  } else if (hotspot.action === 'decision') {
+    showDecision();
   } else if (hotspot.action === 'feedback') {
     openFeedback();
   } else if (hotspot.toast) {
     showToast(hotspot.toast);
   }
+}
+
+function completeTasksFor(id) {
+  let advanced = false;
+  while (taskIndex < TASKS.length && TASKS[taskIndex].screens.includes(id)) {
+    taskIndex += 1;
+    advanced = true;
+    showToast(`Task ${taskIndex} complete ✓`);
+  }
+  if (advanced) {
+    updateTaskbar();
+    if (taskIndex >= TASKS.length) {
+      setTimeout(() => {
+        if (current === 'request') maybeAskDecision();
+        else showToast('All tasks complete. Finish the flow to continue.');
+      }, 900);
+    }
+  }
+}
+
+function updateTaskbar() {
+  const total = TASKS.length;
+  const done = taskIndex >= total;
+  taskKicker.innerHTML = done
+    ? 'All tasks complete'
+    : `Task <strong>${taskIndex + 1}</strong> of <span>${total}</span>`;
+  taskTitle.textContent = done ? 'One last question' : TASKS[taskIndex].title;
+  taskDesc.textContent = done
+    ? 'Would you continue with a repair? Finish the flow to answer.'
+    : TASKS[taskIndex].desc;
+  taskHintBtn.hidden = done;
+
+  taskDots.innerHTML = '';
+  for (let i = 0; i < total; i += 1) {
+    const dot = document.createElement('span');
+    dot.className = 'task-dot' + (i < taskIndex ? ' done' : '') + (i === taskIndex && !done ? ' current' : '');
+    taskDots.appendChild(dot);
+  }
+}
+
+function maybeAskDecision() {
+  if (decisionShown) return;
+  decisionShown = true;
+  showDecision();
+}
+
+function showDecision() {
+  if (decision) {
+    decisionNote.hidden = false;
+    decisionNote.textContent = `Recorded: ${decision}.`;
+  } else {
+    decisionNote.hidden = true;
+  }
+  openModal(decisionModal, document.getElementById('decision-yes'));
+}
+
+function recordDecision(value) {
+  decision = value;
+  try {
+    sessionStorage.setItem('rf_decision', value);
+  } catch (error) {
+    void error;
+  }
+  decisionNote.hidden = false;
+  decisionNote.textContent = `Recorded: ${value}. Thank you.`;
+  setTimeout(() => {
+    closeModal(decisionModal);
+    openFeedback();
+  }, 650);
+}
+
+function showHint() {
+  const task = TASKS[Math.min(taskIndex, TASKS.length - 1)];
+  if (!task || taskIndex >= TASKS.length) return;
+  hintBubble.textContent = task.hint;
+  hintBubble.hidden = false;
+  hintBubble.classList.add('show');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(hideHint, 4500);
+}
+
+function hideHint() {
+  clearTimeout(hintTimer);
+  hintBubble.classList.remove('show');
+  hintBubble.hidden = true;
 }
 
 function showToast(message) {
@@ -954,16 +1380,19 @@ function saveEdit() {
 }
 
 function openFeedback() {
+  feedbackStatus.textContent = '';
   if (FORM_URL) {
     if (!formLoaded) {
       feedbackFrame.src = embeddedFormUrl(FORM_URL);
       formLoaded = true;
     }
     feedbackFrame.hidden = false;
+    feedbackNative.hidden = true;
     feedbackEmpty.hidden = true;
   } else {
     feedbackFrame.hidden = true;
-    feedbackEmpty.hidden = false;
+    feedbackNative.hidden = false;
+    feedbackEmpty.hidden = true;
   }
   openModal(feedbackModal, document.getElementById('feedback-close'));
 }
@@ -972,31 +1401,134 @@ function closeFeedback() {
   closeModal(feedbackModal);
 }
 
-function resetApp() {
+function submitFeedback(event) {
+  event.preventDefault();
+  const entry = {
+    ts: new Date().toISOString(),
+    participant: document.getElementById('fb-id').value.trim(),
+    understand: document.getElementById('fb-understand').value,
+    scan: document.getElementById('fb-scan').value,
+    cost: document.getElementById('fb-cost').value,
+    trust: document.getElementById('fb-trust').value,
+    confusing: document.getElementById('fb-confusing').value.trim(),
+    trustMore: document.getElementById('fb-trust-more').value.trim(),
+    decision: decision || 'not answered'
+  };
+  try {
+    const existing = JSON.parse(localStorage.getItem('rf_feedback') || '[]');
+    existing.push(entry);
+    localStorage.setItem('rf_feedback', JSON.stringify(existing));
+  } catch (error) {
+    feedbackStatus.textContent = 'Could not save on this device. Please tell the facilitator.';
+    return;
+  }
+  feedbackNative.querySelectorAll('input, select, textarea, button').forEach(el => {
+    el.disabled = true;
+  });
+  feedbackStatus.textContent = 'Saved. Thank you — you can close this tab.';
+  updateExportCount();
+}
+
+function resetFeedbackForm() {
+  const form = document.getElementById('feedback-native');
+  form.reset();
+  form.querySelectorAll('input, select, textarea, button').forEach(el => {
+    el.disabled = false;
+  });
+  feedbackStatus.textContent = '';
+}
+
+function getFeedback() {
+  try {
+    return JSON.parse(localStorage.getItem('rf_feedback') || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function updateExportCount() {
+  const button = document.getElementById('export-results');
+  if (button) button.textContent = `Download feedback (${getFeedback().length})`;
+}
+
+function exportResults() {
+  const rows = getFeedback();
+  if (!rows.length) {
+    showToast('No feedback saved on this device yet.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `repair-finder-feedback-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function restartTest() {
+  taskIndex = 0;
+  decisionShown = false;
+  decision = '';
   history = ['home'];
   historyIndex = 0;
+  current = 'home';
   hideToast();
-  closeIntro();
-  if (!editModal.hidden) closeEdit();
-  if (!feedbackModal.hidden) closeFeedback();
+  hideHint();
+  closeModal(editModal);
+  closeModal(decisionModal);
+  closeModal(feedbackModal);
+  resetFeedbackForm();
+  try {
+    sessionStorage.removeItem('rf_decision');
+  } catch (error) {
+    void error;
+  }
   render('home');
-  showToast('Reset to Home.');
+  openIntro();
 }
 
 function toggleHints() {
   const on = document.body.classList.toggle('hints-on');
-  hintsBtn.textContent = `Hints: ${on ? 'on' : 'off'}`;
+  document.body.classList.toggle('hints-off', !on);
+  document.getElementById('hints-toggle').textContent = `Show tap hints: ${on ? 'on' : 'off'}`;
+}
+
+function toggleModerator() {
+  moderator.hidden = !moderator.hidden;
+  const btn = document.getElementById('facilitator-btn');
+  btn.setAttribute('aria-pressed', String(!moderator.hidden));
+  if (!moderator.hidden) updateExportCount();
+}
+
+function buildFacilitator() {
+  const wrap = document.getElementById('screen-buttons');
+  ORDER.forEach(id => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = SCREENS[id].label;
+    button.addEventListener('click', () => navigate(id, true, 'facilitator'));
+    wrap.appendChild(button);
+  });
 }
 
 document.getElementById('intro-start').addEventListener('click', closeIntro);
 document.getElementById('help-btn').addEventListener('click', openIntro);
-document.getElementById('finish-feedback').addEventListener('click', openFeedback);
 document.getElementById('feedback-btn').addEventListener('click', openFeedback);
 document.getElementById('feedback-close').addEventListener('click', closeFeedback);
-document.getElementById('hints-btn').addEventListener('click', toggleHints);
-document.getElementById('reset-btn').addEventListener('click', resetApp);
+document.getElementById('feedback-native').addEventListener('submit', submitFeedback);
 document.getElementById('back-btn').addEventListener('click', back);
-document.getElementById('forward-btn').addEventListener('click', forward);
+document.getElementById('reset-btn').addEventListener('click', restartTest);
+document.getElementById('reset-test').addEventListener('click', restartTest);
+document.getElementById('task-hint-btn').addEventListener('click', showHint);
+document.getElementById('decision-yes').addEventListener('click', () => recordDecision('Yes, would continue'));
+document.getElementById('decision-no').addEventListener('click', () => recordDecision('No or not sure'));
+document.getElementById('facilitator-btn').addEventListener('click', toggleModerator);
+document.getElementById('moderator-close').addEventListener('click', toggleModerator);
+document.getElementById('hints-toggle').addEventListener('click', toggleHints);
+document.getElementById('export-results').addEventListener('click', exportResults);
 
 document.getElementById('edit-cancel').addEventListener('click', closeEdit);
 document.getElementById('edit-save').addEventListener('click', saveEdit);
@@ -1016,16 +1548,22 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     if (!editModal.hidden) closeEdit();
     if (!feedbackModal.hidden) closeFeedback();
+    if (!decisionModal.hidden) closeModal(decisionModal);
     if (!introModal.hidden) closeIntro();
+    if (!moderator.hidden) toggleModerator();
   }
 });
 
 try {
   if (sessionStorage.getItem('rf_intro_seen') === '1') introModal.hidden = true;
+  const saved = sessionStorage.getItem('rf_decision');
+  if (saved) decision = saved;
 } catch (error) {
   void error;
 }
 
+buildFacilitator();
+updateExportCount();
 preload();
 render('home');
 

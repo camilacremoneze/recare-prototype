@@ -4,70 +4,112 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf7ed">
-  <meta name="description" content="Repair Finder clickable prototype with a short feedback form.">
+  <meta name="description" content="Repair Finder clickable prototype with guided tester tasks and a short feedback form.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3d33'/%3E%3Cpath d='M20 34l8 8 16-18' stroke='%23fbf7ed' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <title>Repair Finder — Clickable Prototype</title>
   <style>
 {{CSS}}
   </style>
 </head>
-<body class="hints-on">
+<body class="hints-off">
   <header class="topbar">
-    <div class="brand">Repair Finder <span>prototype</span></div>
-    <div class="mock-badge">MOCK DATA</div>
+    <div class="brand">Re:Care <span>Repair Finder · prototype</span></div>
+    <div class="top-actions">
+      <div class="mock-badge">MOCK DATA</div>
+      <button id="facilitator-btn" class="mini-btn" type="button" aria-pressed="false" aria-controls="moderator">Facilitator</button>
+    </div>
   </header>
+
+  <section id="taskbar" class="taskbar" aria-live="polite">
+    <div class="task-main">
+      <p class="task-kicker"><span id="task-kicker">Task <strong id="task-num">1</strong> of <span id="task-total">3</span></span></p>
+      <h2 id="task-title">Understand the app</h2>
+      <p id="task-desc">Look at the home screen. In your own words, what do you think this app does?</p>
+    </div>
+    <div class="task-side">
+      <div id="task-dots" class="task-dots" aria-hidden="true"></div>
+      <button id="task-hint-btn" class="mini-btn" type="button">Need a hint?</button>
+    </div>
+  </section>
 
   <main class="stage">
     <div class="phone" id="phone">
       <img id="screen" class="screen" alt="Repair Finder prototype screen">
       <div id="hotspots" class="hotspots"></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="hint-bubble" class="hint-bubble" role="status" aria-live="polite" hidden></div>
     </div>
   </main>
 
   <section class="controls" aria-label="Prototype navigation">
-    <div id="finish-banner" class="finish-banner" hidden>
-      <span>You finished the flow.</span>
-      <button id="finish-feedback" class="primary-btn small" type="button">Give feedback</button>
-    </div>
     <div class="nav-row">
       <button id="back-btn" class="nav-btn" type="button" aria-label="Go back">← Back</button>
       <div class="page-info">
-        <strong id="page-index">Page 1 of 8</strong>
+        <strong id="page-index">Start</strong>
         <span id="page-name">Home</span>
       </div>
-      <button id="forward-btn" class="nav-btn" type="button" aria-label="Go forward">Forward →</button>
+      <button id="reset-btn" class="nav-btn" type="button" aria-label="Restart the test">Restart</button>
     </div>
     <div class="meta-row">
-      <span id="mock-note" class="mock-note">Mock: tap a dashed area to start.</span>
+      <span id="mock-note" class="mock-note">Tap inside the phone. Use Back if you get lost.</span>
       <div class="meta-actions">
-        <button id="hints-btn" class="mini-btn" type="button">Hints: on</button>
         <button id="help-btn" class="mini-btn" type="button" aria-label="How to use this prototype">?</button>
         <button id="feedback-btn" class="mini-btn primary" type="button">Feedback</button>
-        <button id="reset-btn" class="mini-btn" type="button">Reset</button>
       </div>
     </div>
   </section>
 
+  <aside id="moderator" class="moderator" hidden aria-label="Facilitator tools">
+    <div class="moderator-head">
+      <strong>Facilitator</strong>
+      <button id="moderator-close" type="button" aria-label="Close facilitator tools">×</button>
+    </div>
+    <p class="current-screen">Jump to a screen (does not count as task success):</p>
+    <div id="screen-buttons" class="screen-buttons"></div>
+    <button id="hints-toggle" class="reset-btn" type="button">Show tap hints: off</button>
+    <button id="export-results" class="reset-btn" type="button">Download feedback (0)</button>
+    <button id="reset-test" class="reset-btn" type="button">Restart tester flow</button>
+    <p class="hint">Hints outline everything tappable. Keep them off for a clean test. Feedback is saved on this device; download it after each session.</p>
+  </aside>
+
   <div id="intro" class="modal">
     <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <p class="eyebrow">Repair Finder · clickable mock</p>
-      <h2 id="intro-title">Tap through the repair flow</h2>
-      <p class="modal-note">Tap the dashed areas. Use Back if you get lost. Everything is mocked.</p>
-      <button id="intro-start" class="primary-btn" type="button">Start</button>
+      <p class="eyebrow">Repair Finder · clickable prototype</p>
+      <h2 id="intro-title">Your jacket needs a repair</h2>
+      <p class="modal-note">The seam on your Patagonia Nano Puff is coming apart. Use the app the way you would if this happened to you. Everything is simulated.</p>
+      <ol class="intro-list">
+        <li>Look around and tell us what you think the app does.</li>
+        <li>Scan the care label, check the item, describe the damage, and see the quote.</li>
+        <li>Find the cost, the turnaround, and what to send.</li>
+      </ol>
+      <p class="intro-foot">3 short tasks · about 4 minutes · no account needed</p>
+      <button id="intro-start" class="primary-btn" type="button">Start task 1</button>
     </div>
   </div>
 
   <div id="edit-modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-title">
       <h2 id="edit-title">Edit field</h2>
-      <p class="modal-note">This is a mock. In the real app, the field would update.</p>
+      <p class="modal-note">This is a mock. In the real app, the field would update and the quote would recalculate.</p>
       <label class="sr-only" for="edit-input">Value</label>
       <input id="edit-input" type="text">
       <div class="modal-actions">
         <button id="edit-cancel" class="ghost-btn" type="button">Cancel</button>
         <button id="edit-save" class="primary-btn" type="button">Save</button>
       </div>
+    </div>
+  </div>
+
+  <div id="decision-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="decision-title">
+      <p class="eyebrow">All tasks complete</p>
+      <h2 id="decision-title">Would you continue with a repair?</h2>
+      <p class="modal-note">If this were your jacket, would you use this route the next time something breaks?</p>
+      <div class="modal-actions wrap">
+        <button id="decision-yes" class="primary-btn" type="button">Yes, I would continue</button>
+        <button id="decision-no" class="ghost-btn" type="button">No / not sure</button>
+      </div>
+      <p id="decision-note" class="hint" hidden></p>
     </div>
   </div>
 
@@ -80,9 +122,37 @@
         </div>
         <button id="feedback-close" class="close-btn" type="button" aria-label="Close feedback">×</button>
       </div>
-      <p class="feedback-copy">Six short questions. No email required.</p>
+      <p class="feedback-copy">A few short questions. No email required.</p>
       <iframe id="feedback-frame" class="feedback-frame" title="Repair Finder feedback form" loading="lazy" hidden></iframe>
-      <div id="feedback-empty" class="feedback-empty">The feedback form is not connected yet.</div>
+      <form id="feedback-native" class="feedback-native" novalidate>
+        <div class="rating-grid">
+          <label>Participant ID or initials (optional)
+            <input id="fb-id" type="text" autocomplete="off" maxlength="20">
+          </label>
+          <span></span>
+          <label>It was easy to understand what the app does.
+            <select id="fb-understand"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>The scan and confirm steps were easy to follow.
+            <select id="fb-scan"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>I understood the repair cost and time.
+            <select id="fb-cost"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>I trust the route and quote enough to continue.
+            <select id="fb-trust"><option value="">Choose 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+        </div>
+        <label class="field-label" for="fb-confusing">What was the most confusing part?</label>
+        <textarea id="fb-confusing" rows="2" maxlength="280"></textarea>
+        <label class="field-label" for="fb-trust-more">What would make you trust or use it more?</label>
+        <textarea id="fb-trust-more" rows="2" maxlength="280"></textarea>
+        <div class="modal-actions">
+          <button id="feedback-submit" class="primary-btn" type="submit">Send feedback</button>
+        </div>
+        <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="feedback-empty" class="feedback-empty" hidden>The feedback form is not available on this device.</div>
     </div>
   </div>
 
