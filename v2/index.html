@@ -210,6 +210,9 @@
 
   /* home */
   .home-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .test-note { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.55); border-radius: 12px; padding: 9px 11px; margin: 0 0 10px; font-size: 10px; line-height: 1.35; color: var(--muted); text-align: left; }
+  .test-note .test-count { color: var(--green); font-weight: 800; white-space: nowrap; }
+  .test-note.done { background: var(--green-soft); border-color: var(--green); color: var(--green); }
   .segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -561,6 +564,7 @@ const state = {
   fabric: '100% recycled polyester',
   care: 'Machine wash cold',
   source: 'label',
+  category: 'Clothing',
   damage: 'seam',
   scenario: 'happy',
   route: 'brand',
@@ -577,7 +581,9 @@ const state = {
   sampleLabel: '',
   scanImage: '',
   ocrText: '',
-  ocrSource: 'demo'
+  ocrSource: 'demo',
+  scanStatus: 'ok',
+  sessionSaves: (() => { try { return Number(localStorage.getItem('recare_v2_saves') || 0); } catch (e) { return 0; } })()
 };
 state.sampleLabel = makeLabelImage();
 
@@ -596,6 +602,7 @@ function setBrand(raw, source) {
     state.item = found.item;
     state.fabric = found.fabric;
     state.care = found.care;
+    state.category = 'Clothing';
   } else {
     state.brand = String(raw || '').trim() || 'Your brand';
     state.item = 'Your item';
@@ -657,7 +664,10 @@ function itemCard() {
       <div class="brand">${escape(state.brand)}</div>
       <div class="name">${escape(state.item)}</div>
       <div class="meta">${escape(state.fabric)}<br>${escape(state.care)}</div>
-      <span class="pill orange source">${state.source === 'label' ? 'Read from the label' : 'You typed this'}</span>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+        <span class="pill">${escape(state.category || 'Clothing')}</span>
+        <span class="pill orange">${state.source === 'label' ? 'Read from the label' : 'You typed this'}</span>
+      </div>
     </div>`;
 }
 function makeLabelImage() {
@@ -717,6 +727,13 @@ function labelGraphic() {
 }
 
 /* ---------- screens ---------- */
+function testNote() {
+  const n = Math.min(state.sessionSaves, 3);
+  if (n >= 3) {
+    return `<button class="test-note done" data-action="feedback"><span><b>Test complete.</b> One last step: the quick survey.</span><span class="test-count">3 / 3</span></button>`;
+  }
+  return `<div class="test-note"><span>For this test: save 3 repair records, then answer the quick survey.</span><span class="test-count">${n} / 3</span></div>`;
+}
 function home() {
   const entry = state.entry;
   let body = '';
@@ -755,15 +772,16 @@ function home() {
         <div class="head">
           <div>
             <h3>Upload a photo</h3>
-            <p>Use a photo of the label, receipt, or damage.</p>
+            <p>Use a close, straight photo of the care label.</p>
           </div>
           <div class="thumb">▤</div>
         </div>
         <div style="margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5">
-          Drop a photo here<br><span style="font-size:10px">JPG, PNG, or PDF</span>
+          Drop a label photo here<br><span style="font-size:10px">JPG or PNG</span>
         </div>
         <input id="upload-input" type="file" accept="image/*" hidden>
-        <div style="margin-top:12px">${cta('Choose a photo', 'choose-file')}</div>
+        <p class="helper">A label, receipt, or care tag works best. A random photo will not be readable.</p>
+        <div style="margin-top:8px">${cta('Choose a photo', 'choose-file')}</div>
       </div>`;
   }
   const latest = state.records[0];
@@ -776,6 +794,7 @@ function home() {
       </div>
       <h1 class="display">What needs fixing?</h1>
       <p class="sub">Scan a label, type a brand, or upload a photo. We will use that item everywhere.</p>
+      ${testNote()}
       <div class="segmented">
         <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan">Scan label</button>
         <button class="${entry === 'type' ? 'active' : ''}" data-action="entry" data-entry="type">Type brand</button>
@@ -796,15 +815,32 @@ function home() {
 }
 
 function scanScreen() {
-  if (state.scanned) {
+  if (state.scanned && state.scanStatus === 'unreadable') {
+    const snippet = state.ocrText ? state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     return `
       ${header('Label read', '1 of 3')}
       <div class="app-body">
-        <span class="pill" style="margin-bottom:10px">${state.ocrSource === 'ocr' ? '✓ Read by AI OCR' : '✓ Demo label'}</span>
+        <span class="pill orange" style="margin-bottom:10px">Couldn't find a label</span>
+        <h1 class="display sm">We couldn't read a care label in that photo.</h1>
+        <p class="sub">Try a close, straight photo of the label — or type the brand instead. We will not guess the item.</p>
+        ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
+        <div class="stack" style="margin-top:12px">
+          <button class="option" data-action="try-photo"><span><b>Try another photo</b><small>A close, straight shot of the care label</small></span><span class="tick">›</span></button>
+          <button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
+          <button class="option" data-action="use-demo"><span><b>Use the demo label</b><small>Continue with the Patagonia sample</small></span><span class="tick">›</span></button>
+        </div>
+      </div>`;
+  }
+  if (state.scanned) {
+    const isOcr = state.scanStatus === 'ok';
+    return `
+      ${header('Label read', '1 of 3')}
+      <div class="app-body">
+        <span class="pill" style="margin-bottom:10px">${isOcr ? '✓ Read by AI OCR' : '✓ Demo label'}</span>
         <h1 class="display sm">Got it — ${escape(state.item)}.</h1>
         <p class="sub">We found the brand and care details. You can change anything before the quote.</p>
         ${itemCard()}
-        ${state.ocrSource === 'ocr' && state.ocrText ? `<p class="fine">AI read: ${escape(state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 160))}…</p>` : `<p class="fine">The OCR step could not read the label, so the demo item is loaded.</p>`}
+        ${isOcr && state.ocrText ? `<p class="fine">AI read: ${escape(state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 160))}…</p>` : `<p class="fine">AI OCR was unavailable, so the demo label is loaded.</p>`}
       </div>
       <div class="app-cta">
         ${cta('Use this item', 'use-item')}
@@ -819,7 +855,7 @@ function scanScreen() {
     ${header('Scan label', '1 of 3')}
     <div class="app-body">
       <h1 class="display sm">Point at the care label.</h1>
-      <p class="sub">Keep it flat and steady. The scan is mocked for this pitch.</p>
+      <p class="sub">Keep it flat and steady. We will read the label on your device.</p>
       ${scanVisual(scanning)}
       ${scanning ? `
         <div class="scan-overlay" style="position:relative;margin-top:10px;border-radius:14px">
@@ -857,6 +893,45 @@ function typeScreen() {
     <div class="app-cta">${cta('Continue', 'type-continue')}</div>`;
 }
 
+function manualScreen() {
+  return `
+    ${header('Enter details', '1 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">Tell us what it is.</h1>
+      <p class="sub">If the label is unreadable, enter the basics. We will check whether it is a clothing or footwear item before offering a route.</p>
+      <div class="field">
+        <label for="manual-brand">Brand (optional)</label>
+        <input id="manual-brand" value="${escape(state.brand)}" placeholder="e.g. Patagonia, Levi's, or leave blank">
+      </div>
+      <div class="field">
+        <label for="manual-item">Item</label>
+        <input id="manual-item" value="${escape(state.item)}" placeholder="e.g. jacket, jeans, boots">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <div class="segmented" style="margin:0">
+          ${['Clothing','Footwear','Other'].map(c => `<button class="${state.category === c ? 'active' : ''}" data-action="category" data-category="${c}">${c}</button>`).join('')}
+        </div>
+      </div>
+      <p class="helper">We only offer standard repair routes for clothing and footwear. Other items get creative alternatives.</p>
+      ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
+    </div>
+    <div class="app-cta">${cta('Check this item', 'check-manual')}</div>`;
+}
+function checkScreen() {
+  const ok = isRepairable();
+  return `
+    ${header('Check item', '1 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">${ok ? 'This looks repairable.' : 'No standard route found.'}</h1>
+      <p class="sub">${ok ? 'We checked the brand, item, and category. Next, tell us what is wrong.' : 'We could not match this to a clothing or footwear repair route. Here are other ways to keep it in use.'}</p>
+      ${itemCard()}
+      <div class="status ${ok ? 'good' : 'warn'}" style="margin-top:12px"><span class="icon">${ok ? '✓' : '!'}</span><span>${ok ? 'A standard repair route is available for this item.' : 'No standard repair route found for this item.'}</span></div>
+      ${ok ? '' : alternativesGrid()}
+      <button class="link" data-action="check-edit">Edit details</button>
+    </div>
+    <div class="app-cta">${ok ? cta('Describe the damage', 'check-continue') : cta('Save this item', 'check-save')}</div>`;
+}
 function confirmScreen() {
   const edit = state.editing;
   return `
@@ -936,7 +1011,7 @@ function localRoute() {
         </div>`}
     </div>`;
 }
-function alternatives() {
+function alternativesGrid() {
   const items = [
     { id: 'cafe', ico: '☕', title: 'Repair café', note: 'Fix it together, often free' },
     { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple seam repair at home' },
@@ -944,17 +1019,26 @@ function alternatives() {
     { id: 'notify', ico: '🔔', title: 'Notify me', note: 'Tell me when a route opens' }
   ];
   const detail = {
-    cafe: { title: 'Repair café near you', text: 'Bring the jacket and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the jacket and parts', 'Fix it together'] },
-    diy: { title: 'A basic seam repair at home', text: 'A short guide for a simple seam. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
+    cafe: { title: 'Repair café near you', text: 'Bring the item and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the item and parts', 'Fix it together'] },
+    diy: { title: 'A basic repair at home', text: 'A short guide for a simple repair. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
     reuse: { title: 'Creative reuse', text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
     notify: { title: 'We will keep looking', text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
   }[state.alt];
   return `
-    <div class="status warn"><span class="icon">!</span><span><b>No standard repair route found.</b><br>Here are other ways to keep it in use.</span></div>
     <div class="alt-grid">
       ${items.map(i => `<button class="alt" data-action="alt" data-alt="${i.id}"><span class="ico">${i.ico}</span><b>${i.title}</b><small>${i.note}</small></button>`).join('')}
     </div>
     ${detail ? `<div class="alt-detail"><h3>${detail.title}</h3><p>${detail.text}</p><ol>${detail.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}`;
+}
+function alternatives() {
+  return `<div class="status warn"><span class="icon">!</span><span><b>No standard repair route found.</b><br>Here are other ways to keep it in use.</span></div>${alternativesGrid()}`;
+}
+function isRepairable() {
+  if (state.category !== 'Clothing' && state.category !== 'Footwear') return false;
+  if (/\b(dog|cat|pet|lamp|phone|car|food|plant|book|toy|bottle|chair|table|room)\b/i.test(String(state.item || ''))) return false;
+  const known = Object.values(BRANDS).some(b => b.name.toLowerCase() === String(state.brand || '').toLowerCase());
+  if (known) return true;
+  return /\b(jacket|coat|jean|pant|trouser|shirt|dress|skirt|sweater|hoodie|puffer|vest|short|shoe|boot|sneaker|sandal|trainer|loafer|bag|backpack|parka|anorak|fleece)s?\b/i.test(String(state.item || '') + ' ' + String(state.brand || ''));
 }
 
 function repairScreen() {
@@ -1035,6 +1119,8 @@ function savedScreen() {
     price: priceFor(state.route, state.scenario), time: timeFor(state.route, state.scenario),
     status: statusFor()
   };
+  const n = Math.min(state.sessionSaves, 3);
+  const unlocked = n >= 3;
   return `
     ${header('Saved', '')}
     <div class="app-body">
@@ -1044,27 +1130,34 @@ function savedScreen() {
         <p class="sub">This is the record you can come back to — not just a one-off quote.</p>
         ${recordFor(rec)}
       </div>
+      ${unlocked
+        ? `<button class="test-note done" data-action="feedback"><span><b>You saved 3 repairs.</b> One last step: the quick survey.</span><span class="test-count">3 / 3</span></button>`
+        : `<div class="test-note"><span><b>${n} of 3 repairs saved.</b> Save ${3 - n} more to unlock the quick survey.</span><span class="test-count">${n} / 3</span></div>`}
       <p class="fine" style="text-align:center">We will remind you when the shop confirms. You can edit or cancel any time.</p>
     </div>
     <div class="app-cta">
-      ${cta('View my repairs', 'repairs')}
+      ${unlocked ? cta('Start quick survey', 'feedback') : cta('Save another repair', 'home')}
       <div class="row" style="justify-content:space-between;margin-top:2px">
-        <button class="link muted" data-action="home">Start another</button>
-        <button class="link muted" data-action="feedback">Quick feedback</button>
+        <button class="link muted" data-action="repairs">View my repairs</button>
+        ${unlocked ? `<button class="link muted" data-action="home">Start another</button>` : `<span></span>`}
       </div>
     </div>`;
 }
 
 function repairsScreen() {
   const records = state.records;
+  const n = Math.min(state.sessionSaves, 3);
   return `
     ${header('My repairs', '')}
     <div class="app-body">
       <h1 class="display sm">Your repair records.</h1>
       <p class="sub">Everything you save lives here — status, timing, and what happens next.</p>
+      ${n >= 3
+        ? `<button class="test-note done" data-action="feedback"><span><b>Test complete.</b> Start the quick survey.</span><span class="test-count">3 / 3</span></button>`
+        : `<div class="test-note"><span>Save ${3 - n} more to unlock the quick survey.</span><span class="test-count">${n} / 3</span></div>`}
       ${records.length ? records.map(recordFor).join('') : `<div class="empty">No repairs saved yet.<br>Scan a label or type a brand to start.</div>`}
     </div>
-    <div class="app-cta">${cta('Start another repair', 'home')}</div>`;
+    <div class="app-cta">${n >= 3 ? cta('Start quick survey', 'feedback') : cta('Start another repair', 'home')}</div>`;
 }
 
 function feedbackScreen() {
@@ -1095,8 +1188,8 @@ function feedbackScreen() {
   return `
     ${header('Quick feedback', '')}
     <div class="app-body">
-      <h1 class="display sm">Three minutes, no email.</h1>
-      <p class="sub">Rate each statement from 1 (disagree) to 5 (agree).</p>
+      <h1 class="display sm">One last step — quick feedback.</h1>
+      <p class="sub">${state.sessionSaves >= 3 ? 'You saved 3 repairs. ' : ''}Rate each statement from 1 (disagree) to 5 (agree).</p>
       ${statements.map(([name, text]) => `
         <div class="rating">
           <p>${text}</p>
@@ -1113,7 +1206,7 @@ function feedbackScreen() {
 
 function render() {
   const screens = {
-    home, scan: scanScreen, type: typeScreen, confirm: confirmScreen,
+    home, scan: scanScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
     describe: describeScreen, repair: repairScreen, request: requestScreen,
     saved: savedScreen, repairs: repairsScreen, feedback: feedbackScreen
   };
@@ -1137,6 +1230,7 @@ function startScan(image) {
   state.error = '';
   state.ocrText = '';
   state.ocrSource = 'demo';
+  state.scanStatus = 'ok';
   state.scanImage = image || state.sampleLabel;
   render();
   runOCR();
@@ -1151,37 +1245,56 @@ function applyOCR(text) {
     const caps = text.split(/\n+/).map(s => s.trim()).find(l => /^[A-Z][A-Z0-9 &'.-]{2,}$/.test(l));
     if (caps) brandName = caps.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   }
-  if (!brandName) brandName = 'Your brand';
-  setBrand(brandName, 'label');
+  let found = false;
+  if (brandName) { setBrand(brandName, 'label'); found = true; }
   const item = text.match(/(Nano Puff Jacket|Beta LT Jacket|Nuptse Jacket|501 Original Jeans)/i);
-  if (item) state.item = item[0];
+  if (item) { state.item = item[0]; found = true; }
   const fabric = text.match(/(\d{1,3}%\s*[a-zA-Z ]{3,30})/);
-  if (fabric) state.fabric = fabric[1].replace(/\s+/g, ' ').trim();
+  if (fabric) { state.fabric = fabric[1].replace(/\s+/g, ' ').trim(); found = true; }
   const care = text.match(/(machine wash[^\n]*|hand wash[^\n]*|dry clean[^\n]*)/i);
-  if (care) state.care = care[0].trim();
+  if (care) { state.care = care[0].trim(); found = true; }
+  if (found) state.source = 'label';
+  return found;
 }
 function finishScan(text, source) {
   if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
   state.scanning = false;
   state.scanned = true;
-  state.ocrSource = source;
   state.ocrText = (text || '').trim();
-  if (source === 'ocr' && state.ocrText) applyOCR(state.ocrText);
-  else { state.source = 'label'; setBrand('Patagonia', 'label'); }
+  if (source === 'ocr') {
+    const found = state.ocrText ? applyOCR(state.ocrText) : false;
+    state.scanStatus = found ? 'ok' : 'unreadable';
+    state.ocrSource = 'ocr';
+  } else if (source === 'unreadable') {
+    state.scanStatus = 'unreadable';
+    state.ocrSource = 'ocr';
+  } else {
+    state.scanStatus = 'demo';
+    state.ocrSource = 'demo';
+    state.source = 'label';
+    setBrand('Patagonia', 'label');
+  }
   render();
 }
 function runOCR() {
   const image = state.scanImage;
+  const uploaded = image && image !== state.sampleLabel;
+  const fallback = uploaded ? 'unreadable' : 'demo';
   if (!image || window.__ocrFailed || typeof Tesseract === 'undefined') {
-    scanTimer = setTimeout(() => finishScan('', 'demo'), 1300);
+    scanTimer = setTimeout(() => finishScan('', fallback), 1300);
     return;
   }
   let done = false;
-  const timer = setTimeout(() => { if (!done) { done = true; finishScan('', 'demo'); } }, 9000);
+  const timer = setTimeout(() => { if (!done) { done = true; finishScan('', fallback); } }, 9000);
   scanTimer = timer;
   Tesseract.recognize(image, 'eng', { logger: () => {} })
-    .then(({ data }) => { if (done) return; done = true; clearTimeout(timer); finishScan((data && data.text) || '', 'ocr'); })
-    .catch(() => { if (done) return; done = true; clearTimeout(timer); finishScan('', 'demo'); });
+    .then(({ data }) => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      const txt = (data && data.text) || '';
+      finishScan(txt, txt.trim() ? 'ocr' : fallback);
+    })
+    .catch(() => { if (done) return; done = true; clearTimeout(timer); finishScan('', fallback); });
 }
 function saveRecord() {
   const scenario = state.scenario;
@@ -1198,7 +1311,9 @@ function saveRecord() {
   };
   state.lastRecord = rec;
   state.records = [rec, ...state.records].slice(0, 6);
+  state.sessionSaves += 1;
   persistRecords();
+  try { localStorage.setItem('recare_v2_saves', String(state.sessionSaves)); } catch (e) {}
   state.screen = 'saved';
   render();
 }
@@ -1216,6 +1331,8 @@ function handleAction(action, data) {
     case 'back':
       if (state.screen === 'scan' || state.screen === 'type') go('home');
       else if (state.screen === 'confirm') go(state.source === 'label' ? 'scan' : 'type');
+      else if (state.screen === 'manual') go('home');
+      else if (state.screen === 'check') go('manual');
       else if (state.screen === 'describe') go('confirm');
       else if (state.screen === 'repair') go('describe');
       else if (state.screen === 'request') go('repair');
@@ -1236,10 +1353,20 @@ function handleAction(action, data) {
       const input = document.getElementById('brand-input');
       const value = input ? input.value.trim() : state.typedValue;
       if (!value) { state.error = 'Enter a brand or choose one below.'; render(); return; }
+      const known = Object.values(BRANDS).some(b => b.name.toLowerCase() === value.toLowerCase());
       state.typedValue = value;
       setBrand(value, 'typed');
       state.error = '';
-      state.screen = 'confirm';
+      if (known) {
+        state.screen = 'confirm';
+      } else {
+        state.brand = value;
+        state.item = '';
+        state.fabric = 'To confirm';
+        state.care = 'To confirm';
+        state.category = 'Clothing';
+        state.screen = 'manual';
+      }
       render();
       return;
     }
@@ -1254,11 +1381,24 @@ function handleAction(action, data) {
     case 'demo-result':
       finishScan('', 'demo');
       return;
+    case 'use-demo':
+      state.scanImage = state.sampleLabel;
+      finishScan('', 'demo');
+      return;
+    case 'try-photo':
+      state.entry = 'upload';
+      state.scanned = false;
+      state.scanning = false;
+      state.screen = 'home';
+      state.error = '';
+      render();
+      return;
     case 'scan-again':
       state.scanned = false;
       state.scanning = false;
       state.scanImage = '';
       state.ocrText = '';
+      state.scanStatus = 'ok';
       state.screen = 'scan';
       render();
       return;
@@ -1288,8 +1428,79 @@ function handleAction(action, data) {
       return;
     }
     case 'confirm-continue':
-      state.screen = 'describe';
+      if (isRepairable()) {
+        state.screen = 'describe';
+      } else {
+        state.screen = 'check';
+        state.scenario = 'happy';
+        state.route = 'brand';
+        state.alt = '';
+      }
       render();
+      return;
+    case 'enter-manual':
+      state.brand = '';
+      state.item = '';
+      state.fabric = '';
+      state.care = '';
+      state.category = 'Clothing';
+      state.source = 'typed';
+      state.error = '';
+      state.screen = 'manual';
+      render();
+      return;
+    case 'category':
+      state.category = data.category;
+      render();
+      return;
+    case 'manual-brand': {
+      const found = Object.values(BRANDS).find(b => b.name.toLowerCase() === data.brand.toLowerCase());
+      state.brand = found ? found.name : data.brand;
+      if (found && !state.item) state.item = found.item;
+      render();
+      return;
+    }
+    case 'check-manual': {
+      const brandInput = document.getElementById('manual-brand');
+      const itemInput = document.getElementById('manual-item');
+      const brand = brandInput ? brandInput.value.trim() : state.brand;
+      const item = itemInput ? itemInput.value.trim() : state.item;
+      if (!item) { state.error = 'Add the item name so we can check it.'; render(); return; }
+      const found = Object.values(BRANDS).find(b => b.name.toLowerCase() === brand.toLowerCase());
+      state.brand = found ? found.name : (brand || 'Unknown brand');
+      state.item = item;
+      state.source = 'typed';
+      if (found) {
+        state.fabric = found.fabric;
+        state.care = found.care;
+      } else {
+        state.fabric = state.fabric || 'To confirm';
+        state.care = state.care || 'To confirm';
+      }
+      state.scenario = 'happy';
+      state.route = 'brand';
+      state.alt = '';
+      state.error = '';
+      state.screen = 'check';
+      render();
+      return;
+    }
+    case 'check-continue':
+      if (isRepairable()) {
+        state.screen = 'describe';
+        render();
+      }
+      return;
+    case 'check-edit':
+      state.error = '';
+      state.screen = 'manual';
+      render();
+      return;
+    case 'check-save':
+      state.scenario = 'no-repair';
+      state.route = 'alternative';
+      state.alt = '';
+      saveRecord();
       return;
     case 'damage':
       state.damage = data.damage;
@@ -1400,6 +1611,8 @@ function handleAction(action, data) {
       state.feedback = null;
       state.lastRecord = null;
       state.records = [];
+      state.sessionSaves = 0;
+      try { localStorage.removeItem('recare_v2_saves'); } catch (e) {}
       persistRecords();
       state.typedValue = '';
       setBrand('Patagonia', 'label');
@@ -1420,11 +1633,16 @@ function applyHash() {
   const p = new URLSearchParams(raw);
   if (p.has('entry')) state.entry = p.get('entry');
   if (p.has('brand')) { setBrand(p.get('brand'), p.get('source') || 'typed'); state.typedValue = state.brand; }
+  if (p.has('item')) state.item = p.get('item');
+  if (p.has('category')) state.category = p.get('category');
   if (p.has('scenario')) state.scenario = p.get('scenario');
   if (p.has('route')) state.route = p.get('route');
   if (p.has('damage')) state.damage = p.get('damage');
   if (p.has('scanned')) state.scanned = p.get('scanned') === '1';
-  if (p.get('ocr') === '1') { state.ocrSource = 'ocr'; state.ocrText = 'PATAGONIA\nNano Puff Jacket\n100% recycled polyester\nMachine wash cold'; }
+  if (p.has('saves')) state.sessionSaves = Number(p.get('saves'));
+  if (p.get('ocr') === '1') { state.ocrSource = 'ocr'; state.scanStatus = 'ok'; state.ocrText = 'PATAGONIA\nNano Puff Jacket\n100% recycled polyester\nMachine wash cold'; }
+  if (p.get('unreadable') === '1') { state.ocrSource = 'ocr'; state.scanStatus = 'unreadable'; state.ocrText = 'This looks like a photo of a dog.'; }
+  if (p.get('blank') === '1') { state.brand = ''; state.item = ''; state.fabric = ''; state.care = ''; state.category = 'Clothing'; }
   if (p.has('screen')) state.screen = p.get('screen');
   if (p.get('demo') === '1' && state.records.length === 0) seedDemoRecord();
   if (state.screen === 'saved' && !state.lastRecord && state.records.length) state.lastRecord = state.records[0];
