@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Re:Care — Prototype v2</title>
+<style>
+  :root {
+    --ink: #1f3d33;
+    --muted: #63736a;
+    --paper: #fbf7ed;
+    --cream: #f1e9da;
+    --line: #d8cfbf;
+    --green: #2f5d4a;
+    --green-soft: #e8f0e9;
+    --orange: #a85a32;
+    --orange-soft: #fff2e7;
+    --gold: #d9a441;
+    --danger: #a94437;
+    --shadow: 0 26px 70px rgba(31, 61, 51, .22);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background-color: #ebe4d6;
+    background-image: radial-gradient(#d8d0c1 1px, transparent 1px);
+    background-size: 14px 14px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .page {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 54px;
+  }
+
+  /* ---------- pitch side panel ---------- */
+  .intro { flex: 1 1 380px; max-width: 430px; }
+  .intro .brandline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .intro .brandline .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+  .intro h1 {
+    margin: 18px 0 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(34px, 4.4vw, 48px);
+    line-height: 1.02;
+    letter-spacing: -.02em;
+  }
+  .intro .lede { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
+  .intro h2 {
+    margin: 22px 0 8px;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .changes li { display: flex; gap: 9px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  .changes li::before { content: "✓"; color: var(--green); font-weight: 800; }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
+  .demo-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.45);
+    border-radius: 999px;
+    padding: 8px 10px;
+    font-size: 11px;
+    text-align: left;
+  }
+  .demo-btn:hover { border-color: var(--green); background: #fff; }
+  .intro .foot { margin-top: 18px; font-size: 10.5px; color: var(--muted); }
+  .intro .reset {
+    margin-top: 12px;
+    border: none;
+    background: transparent;
+    color: var(--orange);
+    font-size: 11px;
+    text-decoration: underline;
+    padding: 0;
+  }
+
+  /* ---------- phone ---------- */
+  .phone {
+    position: relative;
+    flex: 0 0 auto;
+    width: 390px;
+    height: 844px;
+    background: var(--paper);
+    border-radius: 46px;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(31,61,51,.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 24px 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: .02em;
+  }
+  .statusbar .right { display: flex; gap: 5px; align-items: center; }
+  .statusbar .bar { width: 16px; height: 7px; border: 1px solid currentColor; border-radius: 2px; position: relative; }
+  .statusbar .bar::after { content: ""; position: absolute; inset: 1px; right: 4px; background: currentColor; }
+  .app {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 20px 8px;
+  }
+  .app-head .back {
+    width: 32px; height: 32px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.6);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .app-head .kicker {
+    flex: 1;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .app-head .step { font-size: 9px; color: var(--muted); }
+  .app-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 20px 14px;
+    scrollbar-width: none;
+  }
+  .app-body::-webkit-scrollbar { display: none; }
+  .app-cta {
+    flex: 0 0 auto;
+    padding: 10px 20px 18px;
+    background: linear-gradient(to top, var(--paper) 65%, rgba(251,247,237,0));
+  }
+  h1, h2, h3, p { margin-top: 0; }
+  .display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin: 6px 0 8px;
+  }
+  .display.sm { font-size: 27px; }
+  .sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-bottom: 14px; }
+  .eyebrow { font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 9px; font-size: 9px; font-weight: 700; background: var(--green-soft); color: var(--green); }
+  .pill.orange { background: var(--orange-soft); color: var(--orange); }
+  .cta {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: var(--green);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 750;
+    letter-spacing: .01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 18px rgba(47,93,74,.18);
+  }
+  .cta:disabled { opacity: .55; cursor: default; box-shadow: none; }
+  .cta.secondary { background: #fff; color: var(--green); border: 1.5px solid var(--green); box-shadow: none; }
+  .link {
+    border: none; background: transparent; color: var(--green);
+    font-size: 12px; font-weight: 700; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .link.muted { color: var(--muted); }
+  .center { text-align: center; }
+  .stack { display: grid; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+
+  /* home */
+  .home-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255,255,255,.55);
+    margin: 4px 0 14px;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    border-radius: 999px;
+    padding: 9px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .segmented button.active { background: var(--green); color: #fff; }
+  .entry-card {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(31,61,51,.05);
+  }
+  .entry-card .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .entry-card h3 { margin: 0 0 4px; font-size: 16px; }
+  .entry-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .thumb {
+    width: 74px; height: 74px; border-radius: 16px;
+    background: var(--green-soft);
+    display: grid; place-items: center;
+    font-size: 27px;
+  }
+  .recent { margin-top: 16px; }
+  .recent-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .recent-head h3 { margin: 0; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .recent-card {
+    width: 100%;
+    display: flex; align-items: center; gap: 10px;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.55);
+    border-radius: 14px;
+    padding: 11px;
+  }
+  .recent-card .mini { width: 32px; height: 32px; border-radius: 10px; background: var(--cream); display: grid; place-items: center; }
+  .recent-card .mini span { font-size: 15px; }
+  .recent-card b { display: block; font-size: 12px; }
+  .recent-card small { color: var(--muted); font-size: 10px; }
+
+  /* label + camera */
+  .label-shot {
+    position: relative;
+    border-radius: 18px;
+    background: #13231d;
+    padding: 22px;
+    display: grid;
+    place-items: center;
+    min-height: 250px;
+    overflow: hidden;
+  }
+  .label {
+    width: 196px;
+    background: #fdfbf5;
+    border-radius: 6px;
+    padding: 13px 14px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    color: #243a31;
+  }
+  .label .lbrand { font-size: 10px; font-weight: 900; letter-spacing: .14em; }
+  .label .litem { font-family: Georgia, serif; font-size: 18px; line-height: 1.05; margin: 5px 0 8px; }
+  .label .lmeta { font-size: 8px; line-height: 1.6; color: #4d5d55; border-top: 1px solid #d9d3c5; padding-top: 7px; }
+  .label .licons { display: flex; gap: 5px; margin-top: 7px; }
+  .label .licons span { width: 19px; height: 19px; border: 1px solid #8b9a90; border-radius: 4px; display: grid; place-items: center; font-size: 7px; font-weight: 700; }
+  .label .barcode { height: 17px; margin-top: 8px; background: repeating-linear-gradient(90deg, #243a31 0 1px, transparent 1px 3px); }
+  .camera-note { position: absolute; left: 16px; bottom: 13px; color: #d7e6dc; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+  .scanline {
+    position: absolute; left: 8%; right: 8%; top: 14%; height: 2px;
+    background: linear-gradient(90deg, transparent, #a5f3cb, transparent);
+    box-shadow: 0 0 14px rgba(165,243,203,.8);
+    animation: scan 2.4s ease-in-out infinite;
+  }
+  @keyframes scan { 0%, 100% { top: 14%; opacity: .4; } 50% { top: 82%; opacity: 1; } }
+  .camera-frame { position: absolute; inset: 15px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+  .camera-frame::before, .camera-frame::after {
+    content: ""; position: absolute; width: 26px; height: 26px; border: 2px solid #a5f3cb;
+  }
+  .camera-frame::before { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+  .camera-frame::after { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+  .scan-overlay {
+    position: absolute; inset: 0;
+    background: rgba(9,20,16,.78);
+    color: #eaf4ee;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(2px);
+  }
+  .scan-overlay h3 { font-family: Georgia, serif; font-size: 20px; margin: 0 0 4px; }
+  .scan-overlay p { margin: 0 0 14px; color: #b9cec1; font-size: 11px; line-height: 1.4; }
+  .scan-steps { display: grid; gap: 8px; }
+  .scan-step { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #c9dbd0; }
+  .scan-step .mark { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #739183; display: grid; place-items: center; font-size: 9px; color: transparent; }
+  .scan-step.done .mark { background: #7dc59e; border-color: #7dc59e; color: #10251b; }
+  .scan-step.active .mark { border-color: #a5f3cb; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(165,243,203,.15); } }
+
+  /* forms */
+  .field { display: grid; gap: 6px; margin-bottom: 12px; }
+  .field label { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .field input, .field textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 13px;
+    font-size: 13px;
+    outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(47,93,74,.1); }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+  .sug {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .sug:hover { border-color: var(--green); }
+  .helper { color: var(--muted); font-size: 10.5px; line-height: 1.45; margin: 4px 0 0; }
+  .error { color: var(--danger); font-size: 11px; margin: 6px 0 0; }
+
+  /* item card */
+  .item-card {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    position: relative;
+    box-shadow: 0 10px 26px rgba(31,61,51,.05);
+  }
+  .item-card .brand { font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  .item-card .name { font-family: Georgia, serif; font-size: 23px; line-height: 1.1; margin: 5px 0 7px; }
+  .item-card .meta { color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .item-card .source { display: inline-flex; margin-top: 10px; }
+  .edit-form { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 12px; }
+
+  /* options */
+  .option {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 14px;
+    padding: 13px;
+  }
+  .option b { display: block; font-size: 12.5px; }
+  .option small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+  .option .tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 10px; color: transparent; flex: 0 0 auto; }
+  .option.selected { border-color: var(--green); background: var(--green-soft); }
+  .option.selected .tick { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* repair */
+  .status { display: flex; gap: 9px; align-items: flex-start; padding: 12px; border-radius: 14px; margin: 4px 0 12px; font-size: 11.5px; line-height: 1.45; }
+  .status.good { background: var(--green-soft); color: var(--green); }
+  .status.warn { background: var(--orange-soft); color: var(--orange); }
+  .status .icon { font-size: 15px; line-height: 1; }
+  .route-card {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .route-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47,93,74,.09); }
+  .route-card { overflow: hidden; }
+  .route-card.disabled { opacity: .62; }
+  .route-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .route-top > div:first-child { min-width: 0; }
+  .route-top p.sub { overflow-wrap: anywhere; }
+  .route-top b { font-size: 13px; }
+  .route-top .price { font-family: Georgia, serif; font-size: 18px; white-space: nowrap; flex: 0 0 auto; }
+  .route-card .sub { margin: 3px 0 0; font-size: 10.5px; }
+  .route-bullets { list-style: none; padding: 0; margin: 9px 0 0; display: grid; gap: 5px; }
+  .route-bullets li { font-size: 10px; color: var(--muted); display: flex; gap: 6px; }
+  .route-bullets li::before { content: "✓"; color: var(--green); font-weight: 800; }
+  .radius { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+  .radius span { font-size: 10px; color: var(--muted); margin-right: 2px; }
+  .radius button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 8px; font-size: 10px; }
+  .radius button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .alt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .alt {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 14px;
+    padding: 11px;
+    text-align: left;
+    min-height: 78px;
+  }
+  .alt b { display: block; font-size: 11.5px; margin-top: 5px; }
+  .alt small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
+  .alt .ico { font-size: 19px; }
+  .alt-detail { border: 1.5px solid var(--green); background: var(--green-soft); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .alt-detail h3 { margin: 0 0 4px; font-size: 13px; }
+  .alt-detail p { margin: 0 0 8px; font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .alt-detail ol { margin: 0; padding-left: 16px; font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+
+  /* request + saved */
+  .summary { border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 15px; }
+  .summary .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .summary .brand { font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  .summary .name { font-family: Georgia, serif; font-size: 21px; line-height: 1.1; margin: 4px 0 2px; }
+  .summary .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 11px; }
+  .summary .line:first-of-type { margin-top: 10px; }
+  .summary .line span:last-child { font-weight: 700; text-align: right; }
+  .next { margin: 14px 0 0; }
+  .next h3 { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .next ol { margin: 0; padding-left: 17px; display: grid; gap: 7px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .next li b { color: var(--ink); }
+  .fine { font-size: 10px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+  .check {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    display: grid; place-items: center; font-size: 30px;
+    margin: 8px auto 12px;
+    box-shadow: 0 12px 28px rgba(47,93,74,.25);
+  }
+  .record {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 13px; margin-top: 12px; text-align: left;
+  }
+  .record .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .record b { font-size: 12px; }
+  .record small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+  .record .status-pill { font-size: 9px; font-weight: 800; background: var(--green-soft); color: var(--green); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .record .meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed var(--line); margin-top: 9px; padding-top: 8px; font-size: 10px; color: var(--muted); }
+  .empty { border: 1.5px dashed var(--line); border-radius: 16px; padding: 20px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* feedback */
+  .rating { border-top: 1px solid var(--line); padding: 11px 0; }
+  .rating:first-of-type { border-top: 0; }
+  .rating p { margin: 0 0 7px; font-size: 11.5px; line-height: 1.4; }
+  .rating .scale { display: flex; gap: 5px; }
+  .rating .scale label {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .rating .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .rating .scale input:checked + span { color: var(--green); font-weight: 800; }
+  .rating .scale label:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+  .thanks { text-align: center; padding-top: 28px; }
+  .thanks .check { margin-bottom: 10px; }
+
+  /* small screens */
+  @media (max-width: 900px) {
+    body { padding: 0; }
+    .page { display: block; }
+    .intro { display: none; }
+    .phone { width: 100vw; height: 100svh; border-radius: 0; box-shadow: none; }
+    .statusbar { padding-top: max(11px, env(safe-area-inset-top)); }
+  }
+  @media (max-height: 720px) and (min-width: 901px) {
+    .phone { height: 92vh; }
+    .display { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="intro">
+    <div class="brandline"><span class="dot"></span> Re:Care · Prototype v2</div>
+    <h1>From a label to a repair route.</h1>
+    <p class="lede">Scan a care label or type a brand. We use that item everywhere — the quote, the route, and the record you keep.</p>
+
+    <h2>What changed</h2>
+    <ul class="changes">
+      <li>Scan the label or type the brand, with one shared item</li>
+      <li>Brand and item carried through every screen</li>
+      <li>Plain-language timing, payment, and guarantee</li>
+      <li>Local distance control and creative alternatives</li>
+      <li>A saved repair record to come back to</li>
+    </ul>
+
+    <h2>Try a situation</h2>
+    <div class="demo-grid">
+      <button class="demo-btn" data-action="scenario" data-scenario="happy">Happy path</button>
+      <button class="demo-btn" data-action="scenario" data-scenario="no-repair">No repair</button>
+      <button class="demo-btn" data-action="scenario" data-scenario="no-local">No local shop</button>
+      <button class="demo-btn" data-action="scenario" data-scenario="no-quote">No price yet</button>
+    </div>
+    <p class="foot">Mock data. The scan is simulated for the pitch; the flow and saved record are real.</p>
+    <button class="reset" data-action="restart">Reset the demo</button>
+  </aside>
+
+  <main class="phone" aria-label="Re:Care prototype">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="right"><span>◐</span><span class="bar"></span></span>
+    </div>
+    <div class="app" id="app" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+const BRANDS = {
+  patagonia: { name: 'Patagonia', item: 'Nano Puff Jacket', fabric: '100% recycled polyester', care: 'Machine wash cold' },
+  arcteryx: { name: "Arc'teryx", item: 'Beta LT Jacket', fabric: 'GORE-TEX', care: 'Tech wash only' },
+  thenorthface: { name: 'The North Face', item: 'Nuptse Jacket', fabric: 'Nylon ripstop', care: 'Machine wash cold' },
+  levis: { name: "Levi's", item: '501 Original Jeans', fabric: '100% cotton denim', care: 'Wash inside out' }
+};
+
+const DAMAGE = [
+  { id: 'seam', label: 'Seam coming apart', note: 'A stitched seam has opened.' },
+  { id: 'zip', label: 'Zip broken', note: 'A zip pull or teeth are damaged.' },
+  { id: 'tear', label: 'Tear or hole', note: 'The fabric has a rip or worn patch.' },
+  { id: 'other', label: 'Something else', note: 'We will ask for a photo.' }
+];
+
+const SCENARIOS = {
+  happy: 'Happy path',
+  'no-repair': 'No repair route',
+  'no-local': 'No local shop',
+  'no-quote': 'No price yet'
+};
+
+const app = document.getElementById('app');
+let scanTimer = null;
+
+const state = {
+  screen: 'home',
+  entry: 'scan',
+  brand: 'Patagonia',
+  item: 'Nano Puff Jacket',
+  fabric: '100% recycled polyester',
+  care: 'Machine wash cold',
+  source: 'label',
+  damage: 'seam',
+  scenario: 'happy',
+  route: 'brand',
+  radius: 10,
+  scanning: false,
+  scanned: false,
+  editing: false,
+  typedValue: '',
+  error: '',
+  alt: '',
+  records: loadRecords(),
+  lastRecord: null,
+  feedback: null
+};
+
+function loadRecords() {
+  try { return JSON.parse(localStorage.getItem('recare_v2_records') || '[]'); }
+  catch (e) { return []; }
+}
+function persistRecords() {
+  try { localStorage.setItem('recare_v2_records', JSON.stringify(state.records)); } catch (e) {}
+}
+function setBrand(raw, source) {
+  const key = String(raw || '').toLowerCase().replace(/[^a-z]/g, '');
+  const found = BRANDS[key];
+  if (found) {
+    state.brand = found.name;
+    state.item = found.item;
+    state.fabric = found.fabric;
+    state.care = found.care;
+  } else {
+    state.brand = String(raw || '').trim() || 'Your brand';
+    state.item = 'Your item';
+    state.fabric = 'Fabric to confirm';
+    state.care = 'Care to confirm';
+  }
+  state.source = source;
+}
+function damageLabel() {
+  return (DAMAGE.find(d => d.id === state.damage) || DAMAGE[0]).label;
+}
+function priceFor(route, scenario) {
+  if (scenario === 'no-quote') return 'Price after review';
+  if (route === 'local') return 'From €20';
+  return '€25–40';
+}
+function timeFor(route, scenario) {
+  if (route === 'local') return scenario === 'no-quote' ? '1–2 weeks' : '1–2 weeks';
+  return '3–4 weeks';
+}
+function routeName() {
+  return state.route === 'local' ? 'Local repair shop' : state.brand + ' repair service';
+}
+function statusFor() {
+  if (state.scenario === 'no-repair' || state.route === 'alternative') return 'Idea saved';
+  return 'Quote requested';
+}
+function recordFor(record) {
+  return `
+    <div class="record">
+      <div class="top">
+        <div>
+          <b>${escape(record.brand)} · ${escape(record.item)}</b>
+          <small>${escape(record.damage)}</small>
+        </div>
+        <span class="status-pill">${escape(record.status)}</span>
+      </div>
+      <div class="meta"><span>${escape(record.route)}</span><span>${escape(record.price)} · ${escape(record.time)}</span></div>
+    </div>`;
+}
+function escape(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+function header(kicker, step, back = true) {
+  return `
+    <div class="app-head">
+      ${back ? `<button class="back" data-action="back" aria-label="Go back">←</button>` : `<span style="width:32px"></span>`}
+      <span class="kicker">${escape(kicker)}</span>
+      <span class="step">${escape(step)}</span>
+    </div>`;
+}
+function cta(label, action, attrs = '') {
+  return `<button class="cta" data-action="${action}" ${attrs}>${label}</button>`;
+}
+function itemCard() {
+  return `
+    <div class="item-card">
+      <div class="brand">${escape(state.brand)}</div>
+      <div class="name">${escape(state.item)}</div>
+      <div class="meta">${escape(state.fabric)}<br>${escape(state.care)}</div>
+      <span class="pill orange source">${state.source === 'label' ? 'Read from the label' : 'You typed this'}</span>
+    </div>`;
+}
+function labelGraphic() {
+  return `
+    <div class="label-shot">
+      <div class="camera-frame"></div>
+      <div class="label">
+        <div class="lbrand">PATAGONIA</div>
+        <div class="litem">Nano Puff Jacket</div>
+        <div class="lmeta">100% recycled polyester<br>Machine wash cold · Tumble low</div>
+        <div class="licons"><span>30°</span><span>⊗</span><span>△</span><span>□</span></div>
+        <div class="barcode"></div>
+      </div>
+      <div class="scanline"></div>
+      <div class="camera-note">Care label · mock scan</div>
+    </div>`;
+}
+
+/* ---------- screens ---------- */
+function home() {
+  const entry = state.entry;
+  let body = '';
+  if (entry === 'scan') {
+    body = `
+      <div class="entry-card">
+        <div class="head">
+          <div>
+            <h3>Scan the care label</h3>
+            <p>Fastest way to identify the brand, fabric, and care.</p>
+          </div>
+          <div class="thumb">▣</div>
+        </div>
+        <div style="margin-top:14px">${labelGraphic()}</div>
+        <div style="margin-top:12px">${cta('Scan label', 'start-scan')}</div>
+      </div>`;
+  } else if (entry === 'type') {
+    body = `
+      <div class="entry-card">
+        <h3>Type the brand</h3>
+        <p>We will match the item and repair options.</p>
+        <div class="field" style="margin-top:12px">
+          <label for="brand-input">Brand</label>
+          <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
+        </div>
+        <div class="suggestions">
+          ${Object.values(BRANDS).map(b => `<button class="sug" data-action="pick-brand" data-brand="${escape(b.name)}">${escape(b.name)}</button>`).join('')}
+        </div>
+        <p class="helper">Not listed? Type it anyway — we will use a generic route and ask for details next.</p>
+        ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
+        <div style="margin-top:12px">${cta('Continue', 'type-continue')}</div>
+      </div>`;
+  } else {
+    body = `
+      <div class="entry-card">
+        <div class="head">
+          <div>
+            <h3>Upload a photo</h3>
+            <p>Use a photo of the label, receipt, or damage.</p>
+          </div>
+          <div class="thumb">▤</div>
+        </div>
+        <div style="margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5">
+          Drop a photo here<br><span style="font-size:10px">JPG, PNG, or PDF</span>
+        </div>
+        <div style="margin-top:12px">${cta('Choose a photo', 'start-scan')}</div>
+      </div>`;
+  }
+  const latest = state.records[0];
+  return `
+    ${header('Re:Care', 'v2', false)}
+    <div class="app-body">
+      <div class="home-top">
+        <span class="eyebrow">Repair Finder</span>
+        <span class="pill">Prototype v2</span>
+      </div>
+      <h1 class="display">What needs fixing?</h1>
+      <p class="sub">Scan a label, type a brand, or upload a photo. We will use that item everywhere.</p>
+      <div class="segmented">
+        <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan">Scan label</button>
+        <button class="${entry === 'type' ? 'active' : ''}" data-action="entry" data-entry="type">Type brand</button>
+        <button class="${entry === 'upload' ? 'active' : ''}" data-action="entry" data-entry="upload">Upload</button>
+      </div>
+      ${body}
+      <div class="recent">
+        <div class="recent-head"><h3>Recent</h3><button class="link muted" data-action="repairs" style="font-size:9px">My repairs</button></div>
+        ${latest ? `
+          <button class="recent-card" data-action="repairs">
+            <span class="mini"><span>🧵</span></span>
+            <span style="flex:1"><b>${escape(latest.brand)} · ${escape(latest.item)}</b><small>${escape(latest.status)} · ${escape(latest.time)}</small></span>
+            <span>›</span>
+          </button>` : `
+          <div class="empty" style="padding:14px;text-align:left">No repairs saved yet. Scan a label to start one.</div>`}
+      </div>
+    </div>`;
+}
+
+function scanScreen() {
+  if (state.scanned) {
+    return `
+      ${header('Label read', '1 of 3')}
+      <div class="app-body">
+        <span class="pill" style="margin-bottom:10px">✓ Read from label</span>
+        <h1 class="display sm">Got it — ${escape(state.item)}.</h1>
+        <p class="sub">We found the brand and care details. You can change anything before the quote.</p>
+        ${itemCard()}
+      </div>
+      <div class="app-cta">
+        ${cta('Use this item', 'use-item')}
+        <div class="row" style="justify-content:space-between;margin-top:2px">
+          <button class="link muted" data-action="scan-again">Scan again</button>
+          <button class="link muted" data-action="type-instead">Type it instead</button>
+        </div>
+      </div>`;
+  }
+  const scanning = state.scanning;
+  return `
+    ${header('Scan label', '1 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">Point at the care label.</h1>
+      <p class="sub">Keep it flat and steady. The scan is mocked for this pitch.</p>
+      ${labelGraphic().replace('<div class="scanline"></div>', scanning ? '' : '<div class="scanline"></div>')}
+      ${scanning ? `
+        <div class="scan-overlay" style="position:relative;margin-top:10px;border-radius:14px">
+          <h3>${state.entry === 'upload' ? 'Reading your photo…' : 'Reading the label…'}</h3>
+          <p>Matching the brand, item, and care details.</p>
+          <div class="scan-steps">
+            <div class="scan-step done"><span class="mark">✓</span> Text found</div>
+            <div class="scan-step done"><span class="mark">✓</span> Brand matched</div>
+            <div class="scan-step active"><span class="mark">·</span> Checking repair options</div>
+          </div>
+        </div>` : ''}
+    </div>
+    <div class="app-cta">
+      ${scanning ? cta('Reading…', 'noop', 'disabled') : cta('Scan label', 'start-scan')}
+    </div>`;
+}
+
+function typeScreen() {
+  return `
+    ${header('Type the brand', '1 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">Which brand?</h1>
+      <p class="sub">Start typing. We will match the item and repair options — and use it everywhere.</p>
+      <div class="field">
+        <label for="brand-input">Brand</label>
+        <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
+      </div>
+      <div class="suggestions">
+        ${Object.values(BRANDS).map(b => `<button class="sug" data-action="pick-brand" data-brand="${escape(b.name)}">${escape(b.name)}</button>`).join('')}
+      </div>
+      <p class="helper">Not listed? Type it anyway — we will use a generic route and ask for details next.</p>
+      ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
+    </div>
+    <div class="app-cta">${cta('Continue', 'type-continue')}</div>`;
+}
+
+function confirmScreen() {
+  const edit = state.editing;
+  return `
+    ${header('Confirm item', '2 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">Is this your item?</h1>
+      <p class="sub">The brand and item will follow you through the quote, route, and saved record.</p>
+      ${edit ? `
+        <div class="item-card">
+          <div class="field"><label for="edit-brand">Brand</label><input id="edit-brand" value="${escape(state.brand)}"></div>
+          <div class="field"><label for="edit-item">Item</label><input id="edit-item" value="${escape(state.item)}"></div>
+          <div class="field" style="margin-bottom:0"><label for="edit-fabric">Fabric / care</label><input id="edit-fabric" value="${escape(state.fabric)}"></div>
+        </div>` : itemCard()}
+      ${edit ? `<p class="fine">Changing these details updates the route and the record.</p>` : `<button class="link" data-action="edit">Edit details</button>`}
+    </div>
+    <div class="app-cta">${edit ? cta('Save details', 'save-details') : cta('Looks right', 'confirm-continue')}</div>`;
+}
+
+function describeScreen() {
+  const dm = DAMAGE.find(d => d.id === state.damage) || DAMAGE[0];
+  return `
+    ${header('Describe damage', '2 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">What is wrong with your ${escape(state.item)}?</h1>
+      <p class="sub">Pick the closest match. A photo comes next in the real app.</p>
+      <div class="stack">
+        ${DAMAGE.map(d => `
+          <button class="option ${state.damage === d.id ? 'selected' : ''}" data-action="damage" data-damage="${d.id}">
+            <span><b>${escape(d.label)}</b><small>${escape(d.note)}</small></span>
+            <span class="tick">✓</span>
+          </button>`).join('')}
+      </div>
+      <p class="fine">Selected: ${escape(dm.label)}</p>
+    </div>
+    <div class="app-cta">${cta('See repair options', 'see-repairs')}</div>`;
+}
+
+function brandRoute() {
+  const selected = state.route === 'brand';
+  return `
+    <div class="route-card ${selected ? 'selected' : ''}" data-action="route" data-route="brand" role="button" tabindex="0">
+      <div class="route-top">
+        <div><b>${escape(state.brand)} repair service</b><p class="sub">Brand-authorized repair for ${escape(state.item)}</p></div>
+        <div class="price">${escape(priceFor('brand', state.scenario))}</div>
+      </div>
+      <ul class="route-bullets">
+        <li>${escape(timeFor('brand', state.scenario))} — we will email you when it is ready</li>
+        <li>Pay after the shop confirms the quote</li>
+        <li>1-year repair guarantee</li>
+      </ul>
+    </div>`;
+}
+function localRoute() {
+  const disabled = state.scenario === 'no-local';
+  const selected = state.route === 'local' && !disabled;
+  return `
+    <div class="route-card ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}" data-action="route" data-route="local" role="button" tabindex="0" ${disabled ? 'aria-disabled="true"' : ''}>
+      <div class="route-top">
+        <div><b>Local repair shop</b><p class="sub">${disabled ? 'No shops within ' + state.radius + ' km' : 'Nearby, usually faster'}</p></div>
+        <div class="price">${disabled ? '—' : escape(priceFor('local', state.scenario))}</div>
+      </div>
+      ${disabled ? `
+        <div class="radius">
+          <span>Search</span>
+          ${[5, 10, 25].map(r => `<button class="${state.radius === r ? 'on' : ''}" data-action="radius" data-radius="${r}">${r} km</button>`).join('')}
+        </div>
+        <p class="fine">Try a wider search, or use the brand route.</p>
+      ` : `
+        <ul class="route-bullets">
+          <li>${escape(timeFor('local', state.scenario))} — the shop confirms before you pay</li>
+          <li>${state.scenario === 'no-quote' ? 'Price is set after the shop sees the item' : 'Written quote before work starts'}</li>
+          <li>Pay in the shop or by link</li>
+        </ul>
+        <div class="radius">
+          <span>Within</span>
+          ${[5, 10, 25].map(r => `<button class="${state.radius === r ? 'on' : ''}" data-action="radius" data-radius="${r}">${r} km</button>`).join('')}
+        </div>`}
+    </div>`;
+}
+function alternatives() {
+  const items = [
+    { id: 'cafe', ico: '☕', title: 'Repair café', note: 'Fix it together, often free' },
+    { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple seam repair at home' },
+    { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'Repair, resell, or donate' },
+    { id: 'notify', ico: '🔔', title: 'Notify me', note: 'Tell me when a route opens' }
+  ];
+  const detail = {
+    cafe: { title: 'Repair café near you', text: 'Bring the jacket and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the jacket and parts', 'Fix it together'] },
+    diy: { title: 'A basic seam repair at home', text: 'A short guide for a simple seam. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
+    reuse: { title: 'Creative reuse', text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
+    notify: { title: 'We will keep looking', text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
+  }[state.alt];
+  return `
+    <div class="status warn"><span class="icon">!</span><span><b>No standard repair route found.</b><br>Here are other ways to keep it in use.</span></div>
+    <div class="alt-grid">
+      ${items.map(i => `<button class="alt" data-action="alt" data-alt="${i.id}"><span class="ico">${i.ico}</span><b>${i.title}</b><small>${i.note}</small></button>`).join('')}
+    </div>
+    ${detail ? `<div class="alt-detail"><h3>${detail.title}</h3><p>${detail.text}</p><ol>${detail.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}`;
+}
+
+function repairScreen() {
+  const scenario = state.scenario;
+  let content = '';
+  if (scenario === 'no-repair') {
+    content = alternatives();
+  } else {
+    const good = scenario === 'no-quote'
+      ? 'A local shop can look at it, but the price is set after review.'
+      : scenario === 'no-local'
+        ? `Your ${state.brand} route is available. There are no local shops within ${state.radius} km.`
+        : `Good news — your ${state.item} can be repaired.`;
+    content = `
+      <div class="status ${scenario === 'no-quote' ? 'warn' : 'good'}"><span class="icon">${scenario === 'no-quote' ? '!' : '✓'}</span><span>${escape(good)}</span></div>
+      ${brandRoute()}
+      ${localRoute()}
+      <p class="fine">Prices are estimates. The shop confirms before you pay. ${scenario === 'no-quote' ? 'This route starts with a quote request.' : ''}</p>`;
+  }
+  const ctaLabel = scenario === 'no-repair'
+    ? 'Save this item'
+    : state.route === 'local'
+      ? (scenario === 'no-quote' ? 'Request a quote' : 'Continue with local')
+      : `Continue with ${state.brand}`;
+  return `
+    ${header('Repair options', '3 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">${scenario === 'no-repair' ? 'Let us find another way.' : 'Here is what we found.'}</h1>
+      <p class="sub">${escape(state.brand)} · ${escape(state.item)} · ${escape(damageLabel())}</p>
+      ${content}
+      <div class="center" style="margin-top:6px">
+        <button class="link muted" data-action="cycle-scenario">Try another situation</button>
+      </div>
+    </div>
+    <div class="app-cta">
+      ${scenario === 'no-repair' ? cta(ctaLabel, 'save-record') : cta(ctaLabel, 'request')}
+    </div>`;
+}
+
+function requestScreen() {
+  const scenario = state.scenario;
+  const isQuote = scenario === 'no-quote' || state.route === 'local';
+  const price = priceFor(state.route, scenario);
+  const time = timeFor(state.route, scenario);
+  return `
+    ${header(isQuote ? 'Request quote' : 'Request sent', '')}
+    <div class="app-body">
+      <span class="pill ${isQuote ? 'orange' : ''}" style="margin-bottom:10px">${isQuote ? 'Waiting for the shop' : 'Request sent'}</span>
+      <h1 class="display sm">${isQuote ? 'The shop will confirm.' : 'You are all set.'}</h1>
+      <p class="sub">${isQuote ? 'They will review the item and send a price before any work starts.' : 'We sent your request. The shop will confirm the quote and timing.'}</p>
+      <div class="summary">
+        <div class="top">
+          <div><div class="brand">${escape(state.brand)}</div><div class="name">${escape(state.item)}</div><div class="meta" style="font-size:10px;color:var(--muted)">${escape(damageLabel())}</div></div>
+          <span class="pill">${isQuote ? 'Quote' : 'Repair'}</span>
+        </div>
+        <div class="line"><span>Route</span><span>${escape(routeName())}</span></div>
+        <div class="line"><span>Price</span><span>${escape(price)}</span></div>
+        <div class="line"><span>Time</span><span>${escape(time)}</span></div>
+        <div class="line"><span>Payment</span><span>After confirmation</span></div>
+      </div>
+      <div class="next">
+        <h3>What happens next</h3>
+        <ol>
+          <li><b>The shop confirms.</b> You get a message with the final quote and timing.</li>
+          <li><b>You approve.</b> Nothing is charged before you say yes.</li>
+          <li><b>Repair and return.</b> We tell you when it is ready and how to get it back.</li>
+        </ol>
+      </div>
+      <p class="fine">Every repair includes a 1-year guarantee. If something is not right, the shop will make it right.</p>
+    </div>
+    <div class="app-cta">${cta('Save to my repairs', 'save-record')}</div>`;
+}
+
+function savedScreen() {
+  const rec = state.lastRecord || state.records[0] || {
+    brand: state.brand, item: state.item, damage: damageLabel(),
+    route: state.route === 'alternative' ? 'Alternative route' : routeName(),
+    price: priceFor(state.route, state.scenario), time: timeFor(state.route, state.scenario),
+    status: statusFor()
+  };
+  return `
+    ${header('Saved', '')}
+    <div class="app-body">
+      <div class="thanks">
+        <div class="check">✓</div>
+        <h1 class="display sm">Saved to your repairs.</h1>
+        <p class="sub">This is the record you can come back to — not just a one-off quote.</p>
+        ${recordFor(rec)}
+      </div>
+      <p class="fine" style="text-align:center">We will remind you when the shop confirms. You can edit or cancel any time.</p>
+    </div>
+    <div class="app-cta">
+      ${cta('View my repairs', 'repairs')}
+      <div class="row" style="justify-content:space-between;margin-top:2px">
+        <button class="link muted" data-action="home">Start another</button>
+        <button class="link muted" data-action="feedback">Quick feedback</button>
+      </div>
+    </div>`;
+}
+
+function repairsScreen() {
+  const records = state.records;
+  return `
+    ${header('My repairs', '')}
+    <div class="app-body">
+      <h1 class="display sm">Your repair records.</h1>
+      <p class="sub">Everything you save lives here — status, timing, and what happens next.</p>
+      ${records.length ? records.map(recordFor).join('') : `<div class="empty">No repairs saved yet.<br>Scan a label or type a brand to start.</div>`}
+    </div>
+    <div class="app-cta">${cta('Start another repair', 'home')}</div>`;
+}
+
+function feedbackScreen() {
+  if (state.feedback) {
+    return `
+      ${header('Feedback', '')}
+      <div class="app-body">
+        <div class="thanks">
+          <div class="check">✓</div>
+          <h1 class="display sm">Thank you.</h1>
+          <p class="sub">Your feedback is saved on this device. Copy it and send it to the facilitator.</p>
+          <button class="cta secondary" data-action="copy-feedback" style="margin-top:10px">Copy my feedback</button>
+          <p class="fine" id="copy-status"></p>
+          <label class="field" style="text-align:left;margin-top:10px">
+            <span style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Feedback JSON (for the facilitator)</span>
+            <textarea id="feedback-json" readonly rows="4" style="font-size:9px">${escape(JSON.stringify(state.feedback, null, 2))}</textarea>
+          </label>
+        </div>
+      </div>
+      <div class="app-cta">${cta('Done', 'home')}</div>`;
+  }
+  const statements = [
+    ['ease', 'It was easy to understand what the app does.'],
+    ['scan', 'Scanning or typing the item was easy.'],
+    ['clarity', 'I understood the cost, time, and payment.'],
+    ['trust', 'I trust the route enough to continue.']
+  ];
+  return `
+    ${header('Quick feedback', '')}
+    <div class="app-body">
+      <h1 class="display sm">Three minutes, no email.</h1>
+      <p class="sub">Rate each statement from 1 (disagree) to 5 (agree).</p>
+      ${statements.map(([name, text]) => `
+        <div class="rating">
+          <p>${text}</p>
+          <div class="scale">
+            ${[1,2,3,4,5].map(n => `<label><input type="radio" name="${name}" value="${n}"><span>${n}</span></label>`).join('')}
+          </div>
+        </div>`).join('')}
+      <div class="field"><label for="fb-confusing">What was confusing?</label><textarea id="fb-confusing" rows="2"></textarea></div>
+      <div class="field"><label for="fb-trust">What would make you trust it more?</label><textarea id="fb-trust" rows="2"></textarea></div>
+      ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
+    </div>
+    <div class="app-cta">${cta('Send feedback', 'submit-feedback')}</div>`;
+}
+
+function render() {
+  const screens = {
+    home, scan: scanScreen, type: typeScreen, confirm: confirmScreen,
+    describe: describeScreen, repair: repairScreen, request: requestScreen,
+    saved: savedScreen, repairs: repairsScreen, feedback: feedbackScreen
+  };
+  const fn = screens[state.screen] || home;
+  app.innerHTML = fn();
+}
+
+/* ---------- actions ---------- */
+function go(screen) {
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  state.screen = screen;
+  state.scanning = false;
+  state.error = '';
+  render();
+}
+function startScan() {
+  if (scanTimer) clearTimeout(scanTimer);
+  state.screen = 'scan';
+  state.scanning = true;
+  state.scanned = false;
+  state.error = '';
+  render();
+  scanTimer = setTimeout(() => {
+    scanTimer = null;
+    state.scanning = false;
+    state.scanned = true;
+    state.source = 'label';
+    setBrand('Patagonia', 'label');
+    render();
+  }, 1600);
+}
+function saveRecord() {
+  const scenario = state.scenario;
+  const route = scenario === 'no-repair' ? 'Alternative route' : routeName();
+  const rec = {
+    brand: state.brand,
+    item: state.item,
+    damage: damageLabel(),
+    route,
+    price: scenario === 'no-repair' ? 'Free or low cost' : priceFor(state.route, scenario),
+    time: scenario === 'no-repair' ? 'Varies' : timeFor(state.route, scenario),
+    status: statusFor(),
+    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  };
+  state.lastRecord = rec;
+  state.records = [rec, ...state.records].slice(0, 6);
+  persistRecords();
+  state.screen = 'saved';
+  render();
+}
+function seedDemoRecord() {
+  state.records = [{
+    brand: 'Patagonia', item: 'Nano Puff Jacket', damage: 'Seam coming apart',
+    route: 'Patagonia repair service', price: '€25–40', time: '3–4 weeks',
+    status: 'Quote requested', date: '29 Nov'
+  }];
+  state.lastRecord = state.records[0];
+}
+function handleAction(action, data) {
+  switch (action) {
+    case 'noop': return;
+    case 'back':
+      if (state.screen === 'scan' || state.screen === 'type') go('home');
+      else if (state.screen === 'confirm') go(state.source === 'label' ? 'scan' : 'type');
+      else if (state.screen === 'describe') go('confirm');
+      else if (state.screen === 'repair') go('describe');
+      else if (state.screen === 'request') go('repair');
+      else go('home');
+      return;
+    case 'entry':
+      state.entry = data.entry;
+      state.error = '';
+      render();
+      return;
+    case 'pick-brand':
+      state.typedValue = data.brand;
+      setBrand(data.brand, 'typed');
+      state.error = '';
+      render();
+      return;
+    case 'type-continue': {
+      const input = document.getElementById('brand-input');
+      const value = input ? input.value.trim() : state.typedValue;
+      if (!value) { state.error = 'Enter a brand or choose one below.'; render(); return; }
+      state.typedValue = value;
+      setBrand(value, 'typed');
+      state.error = '';
+      state.screen = 'confirm';
+      render();
+      return;
+    }
+    case 'start-scan':
+      startScan();
+      return;
+    case 'scan-again':
+      state.scanned = false;
+      state.scanning = false;
+      state.screen = 'scan';
+      render();
+      return;
+    case 'type-instead':
+      state.entry = 'type';
+      state.typedValue = state.brand;
+      state.screen = 'type';
+      render();
+      return;
+    case 'use-item':
+      go('confirm');
+      return;
+    case 'edit':
+      state.editing = true;
+      render();
+      return;
+    case 'save-details': {
+      const b = document.getElementById('edit-brand');
+      const i = document.getElementById('edit-item');
+      const f = document.getElementById('edit-fabric');
+      state.brand = b ? b.value.trim() || state.brand : state.brand;
+      state.item = i ? i.value.trim() || state.item : state.item;
+      state.fabric = f ? f.value.trim() || state.fabric : state.fabric;
+      state.source = 'typed';
+      state.editing = false;
+      render();
+      return;
+    }
+    case 'confirm-continue':
+      state.screen = 'describe';
+      render();
+      return;
+    case 'damage':
+      state.damage = data.damage;
+      render();
+      return;
+    case 'see-repairs':
+      state.screen = 'repair';
+      state.route = state.scenario === 'no-repair' ? 'alternative' : 'brand';
+      state.alt = '';
+      render();
+      return;
+    case 'route':
+      if (data.route === 'local' && state.scenario === 'no-local') return;
+      state.route = data.route;
+      render();
+      return;
+    case 'radius':
+      state.radius = Number(data.radius);
+      render();
+      return;
+    case 'alt':
+      state.alt = data.alt;
+      render();
+      return;
+    case 'cycle-scenario': {
+      const order = ['happy', 'no-repair', 'no-local', 'no-quote'];
+      const next = order[(order.indexOf(state.scenario) + 1) % order.length];
+      state.scenario = next;
+      state.route = next === 'no-repair' ? 'alternative' : 'brand';
+      state.alt = '';
+      render();
+      return;
+    }
+    case 'scenario':
+      state.scenario = data.scenario;
+      state.route = data.scenario === 'no-repair' ? 'alternative' : 'brand';
+      state.alt = '';
+      state.screen = 'repair';
+      render();
+      return;
+    case 'request':
+      state.screen = 'request';
+      render();
+      return;
+    case 'save-record':
+      saveRecord();
+      return;
+    case 'repairs':
+      state.screen = 'repairs';
+      render();
+      return;
+    case 'feedback':
+      state.screen = 'feedback';
+      state.error = '';
+      render();
+      return;
+    case 'submit-feedback': {
+      const get = name => {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : 'not answered';
+      };
+      const fb = {
+        ts: new Date().toISOString(),
+        brand: state.brand,
+        item: state.item,
+        scenario: state.scenario,
+        ease: get('ease'), scan: get('scan'), clarity: get('clarity'), trust: get('trust'),
+        confusing: (document.getElementById('fb-confusing') || {}).value || '',
+        trustMore: (document.getElementById('fb-trust') || {}).value || ''
+      };
+      state.feedback = fb;
+      try {
+        const all = JSON.parse(localStorage.getItem('recare_v2_feedback') || '[]');
+        all.push(fb);
+        localStorage.setItem('recare_v2_feedback', JSON.stringify(all));
+      } catch (e) {}
+      render();
+      return;
+    }
+    case 'copy-feedback': {
+      const text = JSON.stringify(state.feedback, null, 2);
+      const done = () => {
+        const el = document.getElementById('copy-status');
+        if (el) el.textContent = 'Copied. Send it to the facilitator.';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const el = document.getElementById('copy-status');
+          if (el) el.textContent = 'Select and copy the feedback manually.';
+        });
+      } else {
+        const el = document.getElementById('copy-status');
+        if (el) el.textContent = 'Copy is not available in this browser.';
+      }
+      return;
+    }
+    case 'restart':
+      state.screen = 'home';
+      state.entry = 'scan';
+      state.scanned = false;
+      state.scanning = false;
+      state.editing = false;
+      state.error = '';
+      state.alt = '';
+      state.scenario = 'happy';
+      state.route = 'brand';
+      state.radius = 10;
+      state.feedback = null;
+      state.lastRecord = null;
+      state.records = [];
+      persistRecords();
+      state.typedValue = '';
+      setBrand('Patagonia', 'label');
+      render();
+      return;
+    case 'home':
+      go('home');
+      return;
+    default:
+      return;
+  }
+}
+
+/* ---------- hash deep links (for screenshots and pitch) ---------- */
+function applyHash() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw) { render(); return; }
+  const p = new URLSearchParams(raw);
+  if (p.has('entry')) state.entry = p.get('entry');
+  if (p.has('brand')) { setBrand(p.get('brand'), p.get('source') || 'typed'); state.typedValue = state.brand; }
+  if (p.has('scenario')) state.scenario = p.get('scenario');
+  if (p.has('route')) state.route = p.get('route');
+  if (p.has('damage')) state.damage = p.get('damage');
+  if (p.has('scanned')) state.scanned = p.get('scanned') === '1';
+  if (p.has('screen')) state.screen = p.get('screen');
+  if (p.get('demo') === '1' && state.records.length === 0) seedDemoRecord();
+  if (state.screen === 'saved' && !state.lastRecord && state.records.length) state.lastRecord = state.records[0];
+  if (state.screen === 'scan' && state.scanned) {
+    state.source = 'label';
+    setBrand('Patagonia', 'label');
+  }
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  e.preventDefault();
+  handleAction(el.dataset.action, el.dataset);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target && e.target.id === 'brand-input') {
+    e.preventDefault();
+    handleAction('type-continue', {});
+  }
+});
+window.addEventListener('hashchange', applyHash);
+applyHash();
+</script>
+</body>
+</html>
