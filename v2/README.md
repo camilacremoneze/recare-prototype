@@ -27,9 +27,13 @@ Or upload `publish/v2.html` to the repository root and open:
 - `#screen=saved&demo=1` — saved record
 - `#screen=feedback` — in-app survey
 
+## AI / OCR
+
+The sample label is generated in the browser and read with real on-device OCR (Tesseract.js). The same OCR step runs on an uploaded photo. If the OCR library cannot load or read the label, the demo item is used as a fallback. The OCR library loads from a CDN, so the demo needs an internet connection; the fallback keeps the flow working offline.
+
 ## What is mocked
 
-The label scan is simulated, the brand data is preset for four brands, and there is no live OCR/LLM, payment, or partner data. The flow, state, and saved record are real.
+The brand data is preset for four brands, and there is no live LLM, payment, or partner data. The flow, state, and saved record are real.
 
 ## Test
 
