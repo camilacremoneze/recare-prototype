@@ -1,6 +1,6 @@
 # Re:Care — Prototype v2
 
-A higher-fidelity, mobile-first clickable prototype. It starts with a care label or a typed brand, then carries that item through the confirm, quote, route, request, and saved record.
+A higher-fidelity, mobile-first clickable prototype. It starts with two captures — the brand/product tag and the care label — or a typed brand, then carries that item through the confirm, quote, route, request, and saved record.
 
 ## Open it
 
@@ -18,8 +18,11 @@ Or upload `publish/v2.html` to the repository root and open:
 
 ## Demo shortcuts
 
-- `#screen=scan&scanned=1` — label already read
+- `#screen=capture` — two-label capture
+- `#screen=capture&read=both` — both labels already read
 - `#screen=type` — typed-brand entry
+- `#screen=manual` — manual details
+- `#screen=check&brand=Unknown&item=dog&category=Other` — no-standard check
 - `#screen=repair&scenario=happy`
 - `#screen=repair&scenario=no-repair`
 - `#screen=repair&scenario=no-local`
@@ -29,7 +32,7 @@ Or upload `publish/v2.html` to the repository root and open:
 
 ## AI / OCR
 
-The sample label is generated in the browser and read with real on-device OCR (Tesseract.js). The same OCR step runs on an uploaded photo. If the OCR library cannot load or read the label, the demo item is used as a fallback. The OCR library loads from a CDN, so the demo needs an internet connection; the fallback keeps the flow working offline.
+The sample brand tag and care label are generated in the browser and read with real on-device OCR (Tesseract.js). The app merges brand and product from the first with fabric and care from the second. The same OCR step runs on an uploaded photo. If the OCR library cannot load or read a label, the demo labels are used as a fallback. The OCR library loads from a CDN, so the demo needs an internet connection; the fallback keeps the flow working offline.
 
 ## Manual fallback and check
 
@@ -41,4 +44,4 @@ The brand data is preset for four brands, and there is no live LLM, payment, or 
 
 ## Test
 
-Five short sessions, about 10–15 minutes each. Each person saves three records (for example, a happy path, a no-repair alternative, and a local or no-quote route), then completes the in-app survey. The survey unlocks after the third save; use **Reset the demo** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.
+Five short sessions, about 10–15 minutes each. Each person captures the brand tag and care label (or skips care), saves three records (for example, a happy path, a no-repair alternative, and a local or no-quote route), then completes the in-app survey. The survey unlocks after the third save; use **Reset the demo** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.

@@ -294,6 +294,19 @@
   .label .barcode { height: 17px; margin-top: 8px; background: repeating-linear-gradient(90deg, #243a31 0 1px, transparent 1px 3px); }
   .camera-note { position: absolute; left: 16px; bottom: 13px; color: #d7e6dc; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
   .label-photo { width: 230px; max-width: 72%; border-radius: 7px; transform: rotate(-1.2deg); box-shadow: 0 14px 30px rgba(0,0,0,.35); display: block; }
+  .label-pair { display: flex; gap: 8px; justify-content: center; }
+  .label-pair img { width: 46%; border-radius: 7px; box-shadow: 0 12px 26px rgba(0,0,0,.32); transform: rotate(-1deg); background: #fdfbf5; }
+  .label-pair img:last-child { transform: rotate(1deg); }
+  .capture-card { border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 13px; margin-bottom: 10px; }
+  .capture-card.done { border-color: var(--green); background: var(--green-soft); }
+  .capture-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .capture-head b { font-size: 12.5px; }
+  .capture-num { width: 22px; height: 22px; border-radius: 50%; background: var(--cream); color: var(--green); display: grid; place-items: center; font-size: 10px; font-weight: 800; flex: 0 0 auto; }
+  .capture-card.done .capture-num { background: var(--green); color: #fff; }
+  .capture-value { font-size: 12px; margin: 4px 0 1px; }
+  .capture-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .capture-card .helper { margin: 2px 0 0; }
+  .capture-card .pill { margin-left: auto; }
   .ocr-badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(165,243,203,.14); color: #a5f3cb; border: 1px solid rgba(165,243,203,.35); border-radius: 999px; padding: 3px 7px; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; }
   .scanline {
     position: absolute; left: 8%; right: 8%; top: 14%; height: 2px;
@@ -579,13 +592,22 @@ const state = {
   lastRecord: null,
   feedback: null,
   sampleLabel: '',
+  brandTag: '',
+  careLabel: '',
+  captureTarget: 'brand',
+  captureBrand: false,
+  captureCare: false,
+  captureBrandOcr: false,
+  captureCareOcr: false,
   scanImage: '',
   ocrText: '',
   ocrSource: 'demo',
   scanStatus: 'ok',
   sessionSaves: (() => { try { return Number(localStorage.getItem('recare_v2_saves') || 0); } catch (e) { return 0; } })()
 };
-state.sampleLabel = makeLabelImage();
+state.brandTag = makeBrandTagImage();
+state.careLabel = makeCareLabelImage();
+state.sampleLabel = state.brandTag;
 
 function loadRecords() {
   try { return JSON.parse(localStorage.getItem('recare_v2_records') || '[]'); }
@@ -670,44 +692,57 @@ function itemCard() {
       </div>
     </div>`;
 }
-function makeLabelImage() {
+function makeBrandTagImage() {
   const c = document.createElement('canvas');
   c.width = 640; c.height = 420;
   const x = c.getContext('2d');
   x.fillStyle = '#fdfbf5'; x.fillRect(0, 0, 640, 420);
   x.strokeStyle = '#d9d3c5'; x.lineWidth = 3; x.strokeRect(2, 2, 636, 416);
   x.fillStyle = '#243a31';
-  x.font = '700 30px Arial, sans-serif';
-  x.fillText('PATAGONIA', 40, 70);
-  x.font = '400 42px Georgia, serif';
-  x.fillText('Nano Puff Jacket', 40, 137);
-  x.font = '400 22px Arial, sans-serif';
-  x.fillText('100% recycled polyester', 40, 197);
-  x.fillText('Machine wash cold', 40, 231);
-  x.fillText('Made in Vietnam', 40, 265);
-  x.strokeStyle = '#8b9a90'; x.lineWidth = 2;
-  ['30', 'W', 'A', 'D'].forEach((t, i) => {
-    const bx = 40 + i * 42;
-    x.strokeRect(bx, 298, 28, 28);
-    x.font = '700 11px Arial, sans-serif'; x.fillText(t, bx + 7, 317);
-  });
+  x.font = '700 30px Arial, sans-serif'; x.fillText('PATAGONIA', 40, 70);
+  x.font = '400 42px Georgia, serif'; x.fillText('Nano Puff Jacket', 40, 137);
+  x.font = '400 22px Arial, sans-serif'; x.fillText('Style 12345', 40, 197);
+  x.fillText('Made in Vietnam', 40, 231);
   x.fillStyle = '#243a31';
-  for (let i = 0; i < 58; i++) {
-    const bx = 40 + i * 5;
-    x.fillRect(bx, 350, (i % 3 === 0 ? 2 : 1), 32);
+  for (let i = 0; i < 44; i++) {
+    const bx = 40 + i * 6;
+    x.fillRect(bx, 300, (i % 3 === 0 ? 2 : 1), 44);
   }
   return c.toDataURL('image/png');
 }
+function makeCareLabelImage() {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 420;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fdfbf5'; x.fillRect(0, 0, 640, 420);
+  x.strokeStyle = '#d9d3c5'; x.lineWidth = 3; x.strokeRect(2, 2, 636, 416);
+  x.fillStyle = '#243a31';
+  x.font = '700 26px Arial, sans-serif'; x.fillText('CARE LABEL', 40, 60);
+  x.font = '400 30px Arial, sans-serif';
+  x.fillText('100% recycled polyester', 40, 120);
+  x.fillText('Machine wash cold', 40, 166);
+  x.fillText('Tumble dry low', 40, 212);
+  x.fillText('Do not bleach', 40, 258);
+  x.strokeStyle = '#8b9a90'; x.lineWidth = 2;
+  ['30', 'W', 'A', 'D'].forEach((t, i) => {
+    const bx = 40 + i * 48;
+    x.strokeRect(bx, 300, 32, 32);
+    x.font = '700 12px Arial, sans-serif'; x.fillText(t, bx + 8, 321);
+  });
+  return c.toDataURL('image/png');
+}
 function scanVisual(scanning) {
-  const src = state.scanImage || state.sampleLabel;
-  const uploaded = state.scanImage && state.scanImage !== state.sampleLabel;
+  const fallback = state.captureTarget === 'care' ? state.careLabel : state.brandTag;
+  const src = state.scanImage || fallback;
+  const uploaded = state.scanImage && state.scanImage !== state.brandTag && state.scanImage !== state.careLabel;
+  const label = state.captureTarget === 'care' ? 'Care label' : 'Brand tag';
   return `
     <div class="label-shot">
       <div class="camera-frame"></div>
       <span class="ocr-badge">AI OCR</span>
-      <img class="label-photo" src="${src}" alt="Care label">
+      <img class="label-photo" src="${src}" alt="${label}">
       ${scanning ? '' : '<div class="scanline"></div>'}
-      <div class="camera-note">${uploaded ? 'Uploaded photo · on-device OCR' : 'Care label · on-device OCR'}</div>
+      <div class="camera-note">${uploaded ? 'Uploaded photo · on-device OCR' : label + ' · on-device OCR'}</div>
     </div>`;
 }
 function labelGraphic() {
@@ -742,13 +777,16 @@ function home() {
       <div class="entry-card">
         <div class="head">
           <div>
-            <h3>Scan the care label</h3>
-            <p>Fastest way to identify the brand, fabric, and care.</p>
+            <h3>Capture the labels</h3>
+            <p>The brand is on the tag; the fabric is on the care label. Capture both — or type what you know.</p>
           </div>
           <div class="thumb">▣</div>
         </div>
-        <div style="margin-top:14px">${labelGraphic()}</div>
-        <div style="margin-top:12px">${cta('Scan label', 'start-scan')}</div>
+        <div class="label-pair" style="background:#13231d;border-radius:16px;margin-top:14px;padding:16px 10px">
+          <img src="${state.brandTag}" alt="Brand tag">
+          <img src="${state.careLabel}" alt="Care label">
+        </div>
+        <div style="margin-top:12px">${cta('Start capture', 'capture')}</div>
       </div>`;
   } else if (entry === 'type') {
     body = `
@@ -793,10 +831,10 @@ function home() {
         <span class="pill">Prototype v2</span>
       </div>
       <h1 class="display">What needs fixing?</h1>
-      <p class="sub">Scan a label, type a brand, or upload a photo. We will use that item everywhere.</p>
+      <p class="sub">Capture the brand tag and care label, type a brand, or upload a photo. We will use that item everywhere.</p>
       ${testNote()}
       <div class="segmented">
-        <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan">Scan label</button>
+        <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan">Capture labels</button>
         <button class="${entry === 'type' ? 'active' : ''}" data-action="entry" data-entry="type">Type brand</button>
         <button class="${entry === 'upload' ? 'active' : ''}" data-action="entry" data-entry="upload">Upload</button>
       </div>
@@ -814,66 +852,86 @@ function home() {
     </div>`;
 }
 
+function captureScreen() {
+  const brandDone = state.captureBrand;
+  const careDone = state.captureCare;
+  return `
+    ${header('Capture labels', '1 of 3')}
+    <div class="app-body">
+      <h1 class="display sm">Two labels, one item.</h1>
+      <p class="sub">The brand and product are usually on the neck tag or hangtag. The care label has the fabric and washing. Capture both — or type what you know.</p>
+      <div class="capture-card ${brandDone ? 'done' : ''}">
+        <div class="capture-head"><span class="capture-num">1</span><b>Brand &amp; product tag</b>${brandDone ? '<span class="pill">✓ Read</span>' : ''}</div>
+        ${brandDone
+          ? `<div class="capture-value">${escape(state.brand)} · ${escape(state.item)}</div><p class="fine">${state.captureBrandOcr ? 'Read by AI OCR' : 'Demo brand tag'}</p>`
+          : `<p class="helper">Neck tag, hangtag, or receipt.</p>`}
+        <div class="capture-actions">
+          <button class="link" data-action="scan-brand">${brandDone ? 'Rescan' : 'Scan brand tag'}</button>
+          <button class="link muted" data-action="upload-brand">Upload</button>
+          <button class="link muted" data-action="type-brand-capture">Type instead</button>
+        </div>
+      </div>
+      <div class="capture-card ${careDone ? 'done' : ''}">
+        <div class="capture-head"><span class="capture-num">2</span><b>Care &amp; fabric label</b>${careDone ? '<span class="pill">✓ Read</span>' : ''}</div>
+        ${careDone
+          ? `<div class="capture-value">${escape(state.fabric)} · ${escape(state.care)}</div><p class="fine">${state.captureCareOcr ? 'Read by AI OCR' : 'Demo care label'}</p>`
+          : `<p class="helper">Inside seam or side label.</p>`}
+        <div class="capture-actions">
+          <button class="link" data-action="scan-care">${careDone ? 'Rescan' : 'Scan care label'}</button>
+          <button class="link muted" data-action="upload-care">Upload</button>
+          <button class="link muted" data-action="skip-care">Skip for now</button>
+        </div>
+      </div>
+      <p class="fine">Brand and product are required. Care details help the quote and the record, but you can add them later.</p>
+      ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
+      <input id="upload-input" type="file" accept="image/*" hidden>
+    </div>
+    <div class="app-cta">${brandDone ? cta('Check the item', 'capture-continue') : cta('Scan brand tag', 'scan-brand')}</div>`;
+}
 function scanScreen() {
+  const isCare = state.captureTarget === 'care';
   if (state.scanned && state.scanStatus === 'unreadable') {
     const snippet = state.ocrText ? state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     return `
-      ${header('Label read', '1 of 3')}
+      ${header(isCare ? 'Care label' : 'Brand tag', '1 of 3')}
       <div class="app-body">
-        <span class="pill orange" style="margin-bottom:10px">Couldn't find a label</span>
-        <h1 class="display sm">We couldn't read a care label in that photo.</h1>
-        <p class="sub">Try a close, straight photo of the label — or type the brand instead. We will not guess the item.</p>
+        <span class="pill orange" style="margin-bottom:10px">Couldn't read this label</span>
+        <h1 class="display sm">${isCare ? "We couldn't read the care label." : "We couldn't read a brand or product tag."}</h1>
+        <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or skip it for now.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
         ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
         <div class="stack" style="margin-top:12px">
-          <button class="option" data-action="try-photo"><span><b>Try another photo</b><small>A close, straight shot of the care label</small></span><span class="tick">›</span></button>
-          <button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
-          <button class="option" data-action="use-demo"><span><b>Use the demo label</b><small>Continue with the Patagonia sample</small></span><span class="tick">›</span></button>
-        </div>
-      </div>`;
-  }
-  if (state.scanned) {
-    const isOcr = state.scanStatus === 'ok';
-    return `
-      ${header('Label read', '1 of 3')}
-      <div class="app-body">
-        <span class="pill" style="margin-bottom:10px">${isOcr ? '✓ Read by AI OCR' : '✓ Demo label'}</span>
-        <h1 class="display sm">Got it — ${escape(state.item)}.</h1>
-        <p class="sub">We found the brand and care details. You can change anything before the quote.</p>
-        ${itemCard()}
-        ${isOcr && state.ocrText ? `<p class="fine">AI read: ${escape(state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 160))}…</p>` : `<p class="fine">AI OCR was unavailable, so the demo label is loaded.</p>`}
-      </div>
-      <div class="app-cta">
-        ${cta('Use this item', 'use-item')}
-        <div class="row" style="justify-content:space-between;margin-top:2px">
-          <button class="link muted" data-action="scan-again">Scan again</button>
-          <button class="link muted" data-action="type-instead">Type it instead</button>
+          <button class="option" data-action="try-photo"><span><b>Try another photo</b><small>Back to the capture screen</small></span><span class="tick">›</span></button>
+          ${isCare
+            ? `<button class="option" data-action="skip-care"><span><b>Skip for now</b><small>Add the care details later</small></span><span class="tick">›</span></button>
+               <button class="option" data-action="use-demo"><span><b>Use the demo care label</b><small>Continue with the sample fabric and care</small></span><span class="tick">›</span></button>`
+            : `<button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
+               <button class="option" data-action="use-demo"><span><b>Use the demo brand tag</b><small>Continue with the Patagonia sample</small></span><span class="tick">›</span></button>`}
         </div>
       </div>`;
   }
   const scanning = state.scanning;
   return `
-    ${header('Scan label', '1 of 3')}
+    ${header(isCare ? 'Scan care label' : 'Scan brand tag', '1 of 3')}
     <div class="app-body">
-      <h1 class="display sm">Point at the care label.</h1>
-      <p class="sub">Keep it flat and steady. We will read the label on your device.</p>
+      <h1 class="display sm">${isCare ? 'Point at the care label.' : 'Point at the brand tag.'}</h1>
+      <p class="sub">Keep it flat and steady. We will read it on your device.</p>
       ${scanVisual(scanning)}
       ${scanning ? `
         <div class="scan-overlay" style="position:relative;margin-top:10px;border-radius:14px">
-          <h3>${state.entry === 'upload' ? 'Reading your photo…' : 'Reading the label…'}</h3>
-          <p>Matching the brand, item, and care details.</p>
+          <h3>${isCare ? 'Reading the care label…' : 'Reading the brand tag…'}</h3>
+          <p>${isCare ? 'Finding the fabric and care details.' : 'Finding the brand and product.'}</p>
           <div class="scan-steps">
             <div class="scan-step done"><span class="mark">✓</span> Text found</div>
-            <div class="scan-step done"><span class="mark">✓</span> Brand matched</div>
-            <div class="scan-step active"><span class="mark">·</span> Checking repair options</div>
+            <div class="scan-step done"><span class="mark">✓</span> ${isCare ? 'Care details found' : 'Brand matched'}</div>
+            <div class="scan-step active"><span class="mark">·</span> Saving to the item</div>
           </div>
           <button class="link" style="color:#d7e6dc;margin-top:10px;text-align:left" data-action="demo-result">Use demo result</button>
         </div>` : ''}
     </div>
     <div class="app-cta">
-      ${scanning ? cta('Reading…', 'noop', 'disabled') : cta('Scan label', 'start-scan')}
+      ${scanning ? cta('Reading…', 'noop', 'disabled') : cta(isCare ? 'Scan care label' : 'Scan brand tag', isCare ? 'scan-care' : 'scan-brand')}
     </div>`;
 }
-
 function typeScreen() {
   return `
     ${header('Type the brand', '1 of 3')}
@@ -1206,7 +1264,7 @@ function feedbackScreen() {
 
 function render() {
   const screens = {
-    home, scan: scanScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
+    home, scan: scanScreen, capture: captureScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
     describe: describeScreen, repair: repairScreen, request: requestScreen,
     saved: savedScreen, repairs: repairsScreen, feedback: feedbackScreen
   };
@@ -1222,8 +1280,10 @@ function go(screen) {
   state.error = '';
   render();
 }
-function startScan(image) {
+function startScan(target, image) {
   if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  if (target !== 'care') target = 'brand';
+  state.captureTarget = target;
   state.screen = 'scan';
   state.scanning = true;
   state.scanned = false;
@@ -1231,11 +1291,20 @@ function startScan(image) {
   state.ocrText = '';
   state.ocrSource = 'demo';
   state.scanStatus = 'ok';
-  state.scanImage = image || state.sampleLabel;
+  const fallback = target === 'care' ? state.careLabel : state.brandTag;
+  state.scanImage = image || fallback;
   render();
   runOCR();
 }
-function applyOCR(text) {
+function applyOCR(text, target) {
+  if (target === 'care') {
+    let found = false;
+    const fabric = text.match(/(\d{1,3}%\s*[a-zA-Z ]{3,30})/);
+    if (fabric) { state.fabric = fabric[1].replace(/\s+/g, ' ').trim(); found = true; }
+    const careLines = text.split(/\n+/).map(s => s.trim()).filter(l => /(machine wash|hand wash|dry clean|tumble|bleach|iron)/i.test(l)).slice(0, 2);
+    if (careLines.length) { state.care = careLines.join(' · '); found = true; }
+    return found;
+  }
   const lower = text.toLowerCase();
   let brandName = '';
   for (const b of Object.values(BRANDS)) {
@@ -1246,40 +1315,69 @@ function applyOCR(text) {
     if (caps) brandName = caps.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   }
   let found = false;
-  if (brandName) { setBrand(brandName, 'label'); found = true; }
+  if (brandName) { state.brand = brandName; found = true; }
   const item = text.match(/(Nano Puff Jacket|Beta LT Jacket|Nuptse Jacket|501 Original Jeans)/i);
   if (item) { state.item = item[0]; found = true; }
-  const fabric = text.match(/(\d{1,3}%\s*[a-zA-Z ]{3,30})/);
-  if (fabric) { state.fabric = fabric[1].replace(/\s+/g, ' ').trim(); found = true; }
-  const care = text.match(/(machine wash[^\n]*|hand wash[^\n]*|dry clean[^\n]*)/i);
-  if (care) { state.care = care[0].trim(); found = true; }
+  if (!item && brandName) {
+    const b = Object.values(BRANDS).find(x => x.name === brandName);
+    if (b) { state.item = b.item; found = true; }
+  }
   if (found) state.source = 'label';
   return found;
 }
 function finishScan(text, source) {
   if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
   state.scanning = false;
-  state.scanned = true;
   state.ocrText = (text || '').trim();
+  const target = state.captureTarget;
   if (source === 'ocr') {
-    const found = state.ocrText ? applyOCR(state.ocrText) : false;
-    state.scanStatus = found ? 'ok' : 'unreadable';
+    const found = state.ocrText ? applyOCR(state.ocrText, target) : false;
     state.ocrSource = 'ocr';
+    if (found) {
+      state.scanStatus = 'ok';
+      if (target === 'care') { state.captureCare = true; state.captureCareOcr = true; }
+      else { state.captureBrand = true; state.captureBrandOcr = true; }
+      state.scanImage = '';
+      state.ocrText = '';
+      state.scanned = false;
+      state.screen = 'capture';
+      render();
+      return;
+    }
+    state.scanStatus = 'unreadable';
   } else if (source === 'unreadable') {
     state.scanStatus = 'unreadable';
     state.ocrSource = 'ocr';
   } else {
+    if (target === 'care') {
+      state.fabric = '100% recycled polyester';
+      state.care = 'Machine wash cold · Tumble dry low';
+      state.captureCare = true;
+      state.captureCareOcr = false;
+    } else {
+      state.brand = 'Patagonia';
+      state.item = 'Nano Puff Jacket';
+      state.source = 'label';
+      state.captureBrand = true;
+      state.captureBrandOcr = false;
+    }
     state.scanStatus = 'demo';
     state.ocrSource = 'demo';
-    state.source = 'label';
-    setBrand('Patagonia', 'label');
+    state.scanImage = '';
+    state.ocrText = '';
+    state.scanned = false;
+    state.screen = 'capture';
+    render();
+    return;
   }
+  state.scanned = true;
+  state.screen = 'scan';
   render();
 }
 function runOCR() {
   const image = state.scanImage;
-  const uploaded = image && image !== state.sampleLabel;
-  const fallback = uploaded ? 'unreadable' : 'demo';
+  const sample = image === state.brandTag || image === state.careLabel;
+  const fallback = sample ? 'demo' : 'unreadable';
   if (!image || window.__ocrFailed || typeof Tesseract === 'undefined') {
     scanTimer = setTimeout(() => finishScan('', fallback), 1300);
     return;
@@ -1329,7 +1427,9 @@ function handleAction(action, data) {
   switch (action) {
     case 'noop': return;
     case 'back':
-      if (state.screen === 'scan' || state.screen === 'type') go('home');
+      if (state.screen === 'scan') go('capture');
+      else if (state.screen === 'capture') go('home');
+      else if (state.screen === 'type') go('home');
       else if (state.screen === 'confirm') go(state.source === 'label' ? 'scan' : 'type');
       else if (state.screen === 'manual') go('home');
       else if (state.screen === 'check') go('manual');
@@ -1371,7 +1471,70 @@ function handleAction(action, data) {
       return;
     }
     case 'start-scan':
-      startScan(state.sampleLabel);
+      startScan('brand', state.brandTag);
+      return;
+    case 'capture':
+      state.captureBrand = false;
+      state.captureCare = false;
+      state.captureBrandOcr = false;
+      state.captureCareOcr = false;
+      state.captureTarget = 'brand';
+      state.brand = '';
+      state.item = '';
+      state.fabric = 'To confirm';
+      state.care = 'To confirm';
+      state.category = 'Clothing';
+      state.source = 'typed';
+      state.error = '';
+      state.scanned = false;
+      state.scanImage = '';
+      state.screen = 'capture';
+      render();
+      return;
+    case 'scan-brand':
+      startScan('brand');
+      return;
+    case 'scan-care':
+      startScan('care');
+      return;
+    case 'upload-brand':
+      state.captureTarget = 'brand';
+      document.getElementById('upload-input')?.click();
+      return;
+    case 'upload-care':
+      state.captureTarget = 'care';
+      document.getElementById('upload-input')?.click();
+      return;
+    case 'skip-care':
+      state.captureCare = false;
+      state.captureCareOcr = false;
+      state.fabric = 'To confirm';
+      state.care = 'To confirm';
+      state.screen = 'capture';
+      render();
+      return;
+    case 'type-brand-capture':
+      state.brand = '';
+      state.item = '';
+      state.source = 'typed';
+      state.category = 'Clothing';
+      state.error = '';
+      if (!state.captureCare) { state.fabric = 'To confirm'; state.care = 'To confirm'; }
+      state.screen = 'manual';
+      render();
+      return;
+    case 'capture-continue':
+      if (!state.captureBrand || !state.brand) {
+        state.error = 'Add the brand and product first.';
+        render();
+        return;
+      }
+      state.error = '';
+      state.screen = 'check';
+      state.scenario = 'happy';
+      state.route = 'brand';
+      state.alt = '';
+      render();
       return;
     case 'choose-file': {
       const input = document.getElementById('upload-input');
@@ -1386,10 +1549,10 @@ function handleAction(action, data) {
       finishScan('', 'demo');
       return;
     case 'try-photo':
-      state.entry = 'upload';
       state.scanned = false;
       state.scanning = false;
-      state.screen = 'home';
+      state.scanImage = '';
+      state.screen = 'capture';
       state.error = '';
       render();
       return;
@@ -1441,8 +1604,10 @@ function handleAction(action, data) {
     case 'enter-manual':
       state.brand = '';
       state.item = '';
-      state.fabric = '';
-      state.care = '';
+      if (!state.captureCare) {
+        state.fabric = 'To confirm';
+        state.care = 'To confirm';
+      }
       state.category = 'Clothing';
       state.source = 'typed';
       state.error = '';
@@ -1643,6 +1808,14 @@ function applyHash() {
   if (p.get('ocr') === '1') { state.ocrSource = 'ocr'; state.scanStatus = 'ok'; state.ocrText = 'PATAGONIA\nNano Puff Jacket\n100% recycled polyester\nMachine wash cold'; }
   if (p.get('unreadable') === '1') { state.ocrSource = 'ocr'; state.scanStatus = 'unreadable'; state.ocrText = 'This looks like a photo of a dog.'; }
   if (p.get('blank') === '1') { state.brand = ''; state.item = ''; state.fabric = ''; state.care = ''; state.category = 'Clothing'; }
+  if (p.get('read') === 'both' || p.get('read') === 'brand') {
+    state.brand = 'Patagonia'; state.item = 'Nano Puff Jacket';
+    state.captureBrand = true; state.captureBrandOcr = true;
+  }
+  if (p.get('read') === 'both' || p.get('read') === 'care') {
+    state.fabric = '100% recycled polyester'; state.care = 'Machine wash cold · Tumble dry low';
+    state.captureCare = true; state.captureCareOcr = true;
+  }
   if (p.has('screen')) state.screen = p.get('screen');
   if (p.get('demo') === '1' && state.records.length === 0) seedDemoRecord();
   if (state.screen === 'saved' && !state.lastRecord && state.records.length) state.lastRecord = state.records[0];
@@ -1668,7 +1841,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'upload-input' && e.target.files && e.target.files[0]) {
     const reader = new FileReader();
-    reader.onload = () => { state.scanImage = reader.result; startScan(reader.result); };
+    reader.onload = () => { state.scanImage = reader.result; startScan(state.captureTarget, reader.result); };
     reader.readAsDataURL(e.target.files[0]);
   }
 });
