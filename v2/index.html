@@ -1064,12 +1064,12 @@ function scanScreen() {
       <div class="app-body">
         <span class="pill orange" style="margin-bottom:10px">Couldn't read this label</span>
         <h1 class="display sm">${isCare ? "We couldn't read the care label." : "We couldn't read a brand or product tag."}</h1>
-        <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or skip it for now.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
+        <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or enter the details yourself.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
         ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
         <div class="stack" style="margin-top:12px">
           <button class="option" disabled style="opacity:.45;cursor:default"><span><b>Upload another photo</b><small>For later.</small></span><span class="tick">·</span></button>
           ${isCare
-            ? `<button class="option" data-action="skip-care"><span><b>Skip for now</b><small>Add the care details later</small></span><span class="tick">›</span></button>
+            ? `<button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
                <button class="option" data-action="use-demo"><span><b>Use the demo care label</b><small>Continue with the sample fabric and care</small></span><span class="tick">›</span></button>`
             : `<button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
                <button class="option" data-action="use-demo"><span><b>Use the demo brand tag</b><small>Continue with the Patagonia sample</small></span><span class="tick">›</span></button>`}
@@ -1829,13 +1829,15 @@ function handleAction(action, data) {
       render();
       return;
     case 'enter-manual':
-      state.brand = '';
-      state.item = '';
+      if (!state.captureBrand) {
+        state.brand = '';
+        state.item = '';
+        state.category = 'Clothing';
+      }
       if (!state.captureCare) {
         state.fabric = 'To confirm';
         state.care = 'To confirm';
       }
-      state.category = 'Clothing';
       state.source = 'typed';
       state.error = '';
       state.screen = 'manual';
