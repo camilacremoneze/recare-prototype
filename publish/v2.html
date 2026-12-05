@@ -454,6 +454,14 @@
   .alt b { display: block; font-size: 11.5px; margin-top: 5px; }
   .alt small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
   .alt .ico { font-size: 19px; }
+  .alt { position: relative; }
+  .alt-open { position: absolute; top: 8px; right: 9px; color: var(--muted); font-size: 15px; }
+  .alt-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 9px; color: var(--muted); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+  .alt-divider::before, .alt-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+  .alt-hero { text-align: center; padding: 8px 6px 2px; }
+  .alt-hero-icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--green-soft); font-size: 26px; margin: 0 auto 8px; }
+  .alt-hero .display { margin-bottom: 6px; }
+  .alt-steps { margin: 6px 0 0; padding-left: 17px; display: grid; gap: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
   .alt-detail { border: 1.5px solid var(--green); background: var(--green-soft); border-radius: 14px; padding: 12px; margin-top: 10px; }
   .alt-detail h3 { margin: 0 0 4px; font-size: 13px; }
   .alt-detail p { margin: 0 0 8px; font-size: 11px; color: var(--muted); line-height: 1.45; }
@@ -1199,29 +1207,47 @@ function localRoute() {
         </div>`}
     </div>`;
 }
+const ALTERNATIVES = [
+  { id: 'cafe', ico: '☕', title: 'Repair café', note: 'Fix it together, often free', text: 'Bring the item and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the item and parts', 'Fix it together'] },
+  { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple repair at home', text: 'A short guide for a simple repair. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
+  { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'Repair, resell, or donate', text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
+  { id: 'notify', ico: '🔔', title: 'Notify me', note: 'Tell me when a route opens', text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
+];
+function altById(id) { return ALTERNATIVES.find(a => a.id === id); }
 function alternativesGrid() {
-  const items = [
-    { id: 'cafe', ico: '☕', title: 'Repair café', note: 'Fix it together, often free' },
-    { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple seam repair at home' },
-    { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'Repair, resell, or donate' },
-    { id: 'notify', ico: '🔔', title: 'Notify me', note: 'Tell me when a route opens' }
-  ];
-  const detail = {
-    cafe: { title: 'Repair café near you', text: 'Bring the item and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the item and parts', 'Fix it together'] },
-    diy: { title: 'A basic repair at home', text: 'A short guide for a simple repair. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
-    reuse: { title: 'Creative reuse', text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
-    notify: { title: 'We will keep looking', text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
-  }[state.alt];
   return `
+    <div class="alt-divider"><span>Other ways to keep it in use</span></div>
     <div class="alt-grid">
-      ${items.map(i => `<button class="alt" data-action="alt" data-alt="${i.id}"><span class="ico">${i.ico}</span><b>${i.title}</b><small>${i.note}</small></button>`).join('')}
-    </div>
-    ${detail ? `<div class="alt-detail"><h3>${detail.title}</h3><p>${detail.text}</p><ol>${detail.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}`;
+      ${ALTERNATIVES.map(a => `<button class="alt" data-action="alt" data-alt="${a.id}"><span class="ico">${a.ico}</span><b>${a.title}</b><small>${a.note}</small><span class="alt-open">›</span></button>`).join('')}
+    </div>`;
 }
 function alternatives() {
   return `<div class="status warn"><span class="icon">!</span><span><b>No standard repair route found.</b><br>Here are other ways to keep it in use.</span></div>${alternativesGrid()}`;
 }
-// Local validation layer. Swap this for an LLM endpoint if one is available.
+function altScreen() {
+  const a = altById(state.alt) || ALTERNATIVES[0];
+  return `
+    ${header('Other option', '')}
+    <div class="app-body">
+      <div class="alt-hero">
+        <span class="alt-hero-icon">${a.ico}</span>
+        <h1 class="display sm">${a.title}</h1>
+        <p class="sub">${a.text}</p>
+      </div>
+      <div class="item-card" style="margin-top:12px">
+        <div class="brand">Next steps</div>
+        <ol class="alt-steps">${a.steps.map(step => `<li>${step}</li>`).join('')}</ol>
+      </div>
+      <p class="fine">This is an alternative route, not a standard repair quote.</p>
+    </div>
+    <div class="app-cta">
+      ${cta('Save this idea', 'alt-save')}
+      <div class="row" style="justify-content:space-between;margin-top:2px">
+        <button class="link muted" data-action="alt-back">Back to options</button>
+        <button class="link muted" data-action="home">Start another</button>
+      </div>
+    </div>`;
+}
 function validation() {
   const brand = String(state.brand || '').trim();
   const item = String(state.item || '').trim();
@@ -1413,7 +1439,7 @@ function feedbackScreen() {
 function render() {
   const screens = {
     intro: introScreen, home, scan: scanScreen, capture: captureScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
-    describe: describeScreen, repair: repairScreen, request: requestScreen,
+    describe: describeScreen, repair: repairScreen, alt: altScreen, request: requestScreen,
     saved: savedScreen, repairs: repairsScreen, feedback: feedbackScreen
   };
   const fn = screens[state.screen] || home;
@@ -1551,7 +1577,8 @@ function clearRepairs() {
 }
 function saveRecord() {
   const scenario = state.scenario;
-  const route = scenario === 'no-repair' ? 'Alternative route' : routeName();
+  const alt = state.alt ? altById(state.alt) : null;
+  const route = scenario === 'no-repair' ? (alt ? alt.title : 'Alternative route') : routeName();
   const rec = {
     brand: state.brand,
     item: state.item,
@@ -1601,6 +1628,7 @@ function handleAction(action, data) {
       else if (state.screen === 'confirm') go(state.source === 'label' ? 'scan' : 'type');
       else if (state.screen === 'manual') go('home');
       else if (state.screen === 'check') go('manual');
+      else if (state.screen === 'alt') { go(state.altFrom || 'check'); state.alt = ''; }
       else if (state.screen === 'describe') go('confirm');
       else if (state.screen === 'repair') go('describe');
       else if (state.screen === 'request') go('repair');
@@ -1864,7 +1892,19 @@ function handleAction(action, data) {
       return;
     case 'alt':
       state.alt = data.alt;
+      state.altFrom = state.screen === 'repair' ? 'repair' : 'check';
+      state.screen = 'alt';
       render();
+      return;
+    case 'alt-back':
+      state.screen = state.altFrom || 'check';
+      state.alt = '';
+      render();
+      return;
+    case 'alt-save':
+      state.scenario = 'no-repair';
+      state.route = 'alternative';
+      saveRecord();
       return;
     case 'cycle-scenario': {
       const order = ['happy', 'no-repair', 'no-local', 'no-quote'];
@@ -2007,6 +2047,8 @@ function applyHash() {
   if (p.has('scenario')) state.scenario = p.get('scenario');
   if (p.has('route')) state.route = p.get('route');
   if (p.has('damage')) state.damage = p.get('damage');
+  if (p.has('alt')) state.alt = p.get('alt');
+  if (p.has('altFrom')) state.altFrom = p.get('altFrom');
   if (p.has('scanned')) state.scanned = p.get('scanned') === '1';
   if (p.has('saves')) state.sessionSaves = Number(p.get('saves'));
   if (p.get('ocr') === '1') { state.ocrSource = 'ocr'; state.scanStatus = 'ok'; state.ocrText = 'PATAGONIA\nNano Puff Jacket\n100% recycled polyester\nMachine wash cold'; }

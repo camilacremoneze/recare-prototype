@@ -36,7 +36,7 @@ The sample brand tag and care label are generated in the browser and read with r
 
 ## Manual fallback and check
 
-If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing, Footwear, or Other). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead.
+If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing, Footwear, or Other). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. Each alternative opens its own steps page.
 
 ## Validation and feedback
 
