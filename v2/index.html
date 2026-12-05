@@ -689,6 +689,21 @@ function ensureDamage() {
 function isFootwear() {
   return state.category === 'Footwear';
 }
+function isKnownBrand() {
+  return Object.values(BRANDS).some(b => b.name.toLowerCase() === String(state.brand || '').toLowerCase());
+}
+function shippingCostFor(method) {
+  return method === 'courier' ? 10 : method === 'mail' ? 5 : 0;
+}
+function withShipping(price, amount) {
+  if (!amount) return price;
+  if (/review/i.test(price)) return price + ' + €' + amount + ' shipping';
+  const m = String(price).match(/€(\d+)(?:–(\d+))?/);
+  if (!m) return price;
+  const low = Number(m[1]) + amount;
+  const high = m[2] ? Number(m[2]) + amount : null;
+  return high ? `€${low}–${high}` : `€${low}`;
+}
 
 const SCENARIOS = {
   happy: 'Happy path',
@@ -719,6 +734,7 @@ const state = {
   scanning: false,
   scanned: false,
   editing: false,
+  manualReason: 'manual',
   typedValue: '',
   error: '',
   alt: '',
@@ -802,6 +818,7 @@ function resetWorkingItem() {
   state.scanning = false;
   state.scanned = false;
   state.editing = false;
+  state.manualReason = 'manual';
   state.error = '';
   state.alt = '';
   state.scenario = 'happy';
@@ -1160,11 +1177,12 @@ function typeScreen() {
 }
 
 function manualScreen() {
+  const fromUpload = state.manualReason === 'upload';
   return `
-    ${header('Enter details', '1 of 3')}
+    ${header(fromUpload ? 'Confirm details' : 'Enter details', '1 of 3')}
     <div class="app-body">
-      <h1 class="display sm">Tell us what it is.</h1>
-      <p class="sub">If the label is unreadable, enter the basics. We will check whether it is a clothing or footwear item before offering a route.</p>
+      <h1 class="display sm">${fromUpload ? 'Check what we read.' : 'Tell us what it is.'}</h1>
+      <p class="sub">${fromUpload ? 'We read this from your photo. Edit anything before continuing.' : 'If the label is unreadable, enter the basics. We will check whether it is a clothing or footwear item before offering a route.'}</p>
       <div class="field">
         <label for="manual-brand">Brand (optional)</label>
         <input id="manual-brand" value="${escape(state.brand)}" placeholder="e.g. Patagonia, Levi's, or leave blank">
@@ -1172,6 +1190,14 @@ function manualScreen() {
       <div class="field">
         <label for="manual-item">Item</label>
         <input id="manual-item" value="${escape(state.item)}" placeholder="e.g. jacket, jeans, boots">
+      </div>
+      <div class="field">
+        <label for="manual-fabric">Fabric (optional)</label>
+        <input id="manual-fabric" value="${escape(state.fabric)}" placeholder="e.g. 100% recycled polyester">
+      </div>
+      <div class="field">
+        <label for="manual-care">Care (optional)</label>
+        <input id="manual-care" value="${escape(state.care)}" placeholder="e.g. Machine wash cold">
       </div>
       <div class="field">
         <label>Category</label>
@@ -1182,7 +1208,7 @@ function manualScreen() {
       <p class="helper">Choose Clothing or Footwear for now. Other categories are coming later.</p>
       ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
     </div>
-    <div class="app-cta">${cta('Check this item', 'check-manual')}</div>`;
+    <div class="app-cta">${cta(fromUpload ? 'Use these details' : 'Check this item', 'check-manual')}</div>`;
 }
 function checkScreen() {
   const ok = isRepairable();
@@ -1238,6 +1264,7 @@ function describeScreen() {
 }
 
 function brandRoute() {
+  if (!isKnownBrand()) return '';
   const selected = state.route === 'brand';
   return `
     <div class="route-card ${selected ? 'selected' : ''}" data-action="route" data-route="brand" role="button" tabindex="0">
@@ -1354,6 +1381,7 @@ function isRepairable() { return validation().ok; }
 
 function repairScreen() {
   const scenario = state.scenario;
+  if (scenario !== 'no-repair' && !isKnownBrand()) state.route = 'local';
   let content = '';
   if (scenario === 'no-repair') {
     content = alternatives();
@@ -1367,7 +1395,6 @@ function repairScreen() {
       <div class="status ${scenario === 'no-quote' ? 'warn' : 'good'}"><span class="icon">${scenario === 'no-quote' ? '!' : '✓'}</span><span>${escape(good)}</span></div>
       ${brandRoute()}
       ${localRoute()}
-      ${isFootwear() ? '<p class="fine">Shoe repairs include a €10 handling fee.</p>' : ''}
       <p class="fine">Prices are estimates. The shop confirms before you pay. ${scenario === 'no-quote' ? 'This route starts with a quote request.' : ''}</p>`;
   }
   const ctaLabel = scenario === 'no-repair'
@@ -1398,11 +1425,14 @@ function requestScreen() {
   const shipping = state.shipping || (state.route === 'local' ? 'dropoff' : 'mail');
   const shippingLabel = { dropoff: 'Drop off', courier: 'Courier pickup', mail: 'Mail' }[shipping] || 'Drop off';
   const returnLabel = shipping === 'dropoff' ? 'Pick up' : 'Return delivery';
+  const shippingCost = shippingCostFor(shipping);
+  const shippingText = shippingCost ? '€' + shippingCost : 'Free';
+  const total = withShipping(price, shippingCost);
   const shippingCopy = shipping === 'dropoff'
-    ? 'Drop it off at the shop. Pick it up when it is ready.'
+    ? 'Drop it off at the shop. Pick it up when it is ready. No shipping cost.'
     : shipping === 'courier'
-      ? 'Book a pickup from your address. It comes back by tracked delivery.'
-      : 'Send it with a prepaid label. It comes back by tracked delivery.';
+      ? 'Book a pickup from your address. +€10 shipping. It comes back by tracked delivery.'
+      : 'Send it with a prepaid label. +€5 shipping. It comes back by tracked delivery.';
   return `
     ${header(isQuote ? 'Request quote' : 'Request sent', '')}
     <div class="app-body">
@@ -1416,6 +1446,8 @@ function requestScreen() {
         </div>
         <div class="line"><span>Route</span><span>${escape(routeName())}</span></div>
         <div class="line"><span>Price</span><span>${escape(price)}</span></div>
+        <div class="line"><span>Shipping</span><span>${shippingText}</span></div>
+        <div class="line"><span>Total</span><span>${escape(total)}</span></div>
         <div class="line"><span>Time</span><span>${escape(time)}</span></div>
         <div class="line"><span>Payment</span><span>After confirmation</span></div>
         <div class="line"><span>Getting there</span><span>${shippingLabel}</span></div>
@@ -1617,7 +1649,13 @@ function finishScan(text, source) {
       state.scanImage = '';
       state.ocrText = '';
       state.scanned = false;
-      state.screen = 'capture';
+      if (state.scanMode === 'upload') {
+        state.source = 'label';
+        state.manualReason = 'upload';
+        state.screen = 'manual';
+      } else {
+        state.screen = 'capture';
+      }
       render();
       return;
     }
@@ -1711,6 +1749,9 @@ function saveRecord() {
   const scenario = state.scenario;
   const alt = state.alt ? altById(state.alt) : null;
   const route = scenario === 'no-repair' ? (alt ? alt.title : 'Alternative route') : routeName();
+  const shipping = state.shipping || (state.route === 'local' ? 'dropoff' : 'mail');
+  const shippingCost = scenario === 'no-repair' ? 0 : shippingCostFor(shipping);
+  const basePrice = scenario === 'no-repair' ? 'Free or low cost' : priceFor(state.route, scenario);
   const rec = {
     brand: state.brand,
     item: state.item,
@@ -1720,8 +1761,10 @@ function saveRecord() {
     damage: damageLabel(),
     damageNote: state.damageNote,
     route,
-    price: scenario === 'no-repair' ? 'Free or low cost' : priceFor(state.route, scenario),
+    price: scenario === 'no-repair' ? 'Free or low cost' : withShipping(basePrice, shippingCost),
     time: scenario === 'no-repair' ? 'Varies' : timeFor(state.route, scenario),
+    shipping,
+    shippingCost,
     status: statusFor(),
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
   };
@@ -1798,6 +1841,7 @@ function handleAction(action, data) {
         state.fabric = 'To confirm';
         state.care = 'To confirm';
         state.category = 'Clothing';
+        state.manualReason = 'manual';
         state.screen = 'manual';
       }
       render();
@@ -1923,6 +1967,7 @@ function handleAction(action, data) {
       render();
       return;
     case 'enter-manual':
+      state.manualReason = 'manual';
       if (!state.captureBrand) {
         state.brand = '';
         state.item = '';
@@ -1952,6 +1997,8 @@ function handleAction(action, data) {
     case 'check-manual': {
       const brandInput = document.getElementById('manual-brand');
       const itemInput = document.getElementById('manual-item');
+      const fabricInput = document.getElementById('manual-fabric');
+      const careInput = document.getElementById('manual-care');
       const brand = brandInput ? brandInput.value.trim() : state.brand;
       const item = itemInput ? itemInput.value.trim() : state.item;
       if (!item) { state.error = 'Add the item name so we can check it.'; render(); return; }
@@ -1959,13 +2006,8 @@ function handleAction(action, data) {
       state.brand = found ? found.name : (brand || 'Unknown brand');
       state.item = item;
       state.source = 'typed';
-      if (found) {
-        state.fabric = found.fabric;
-        state.care = found.care;
-      } else {
-        state.fabric = state.fabric || 'To confirm';
-        state.care = state.care || 'To confirm';
-      }
+      state.fabric = (fabricInput ? fabricInput.value.trim() : state.fabric) || (found ? found.fabric : 'To confirm');
+      state.care = (careInput ? careInput.value.trim() : state.care) || (found ? found.care : 'To confirm');
       state.scenario = 'happy';
       state.route = 'brand';
       state.alt = '';
@@ -1983,6 +2025,7 @@ function handleAction(action, data) {
       return;
     case 'check-edit':
       state.error = '';
+      state.manualReason = 'manual';
       state.screen = 'manual';
       render();
       return;
@@ -2002,7 +2045,7 @@ function handleAction(action, data) {
     case 'see-repairs': {
       ensureDamage();
       state.screen = 'repair';
-      state.route = state.scenario === 'no-repair' ? 'alternative' : 'brand';
+      state.route = state.scenario === 'no-repair' ? 'alternative' : (isKnownBrand() ? 'brand' : 'local');
       state.alt = '';
       render();
       return;

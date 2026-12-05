@@ -32,11 +32,11 @@ Or upload `publish/v2.html` to the repository root and open:
 
 ## AI / OCR
 
-The sample brand tag and care label are generated in the browser and read with real on-device OCR (Tesseract.js). The app merges brand and product from the first with fabric and care from the second. The same OCR step runs on an uploaded photo. If the OCR library cannot load or read a label, the demo labels are used as a fallback. The OCR library loads from a CDN, so the demo needs an internet connection; the fallback keeps the flow working offline.
+The sample brand tag and care label are generated in the browser and read with real on-device OCR (Tesseract.js). The app merges brand and product from the first with fabric and care from the second. The same OCR step runs on an uploaded photo; a successful upload opens a prefilled confirm/edit screen so the user can correct the details before continuing. If the OCR library cannot load or read a label, the demo labels are used as a fallback. The OCR library loads from a CDN, so the demo needs an internet connection; the fallback keeps the flow working offline.
 
 ## Manual fallback and check
 
-If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing or Footwear; Other is disabled for now). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. DIY opens its steps page; the other options are marked for later.
+If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing or Footwear; Other is disabled for now). If the brand is unknown, only local repair options appear. The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. DIY opens its steps page; the other options are marked for later.
 
 The capture screen is scan-only: scan the brand tag, then the care label or skip care. Upload and type are still available from the home tabs and the unreadable state. After a save, the entry used is disabled until three saves, so the next repair uses a different start; **Reset this session** re-enables all. The type field clears after each save.
 
@@ -46,7 +46,7 @@ The Check item screen shows a short AI check of the brand, item, category, and c
 
 Local shops change with the radius: 5 km shows one shop at €37, 10 km shows two at €37/€30, and 15+ km shows three at €37/€30/€22; shoes add €10. Selecting a shop updates the route, price, and request.
 
-The request screen shows how the item gets there and back: drop off, courier pickup, or mail, with a short path from you to the shop and back.
+The request screen shows how the item gets there and back: drop off free, courier pickup +€10, or mail +€5, with a short path from you to the shop and back.
 
 Records and feedback are stored in `sessionStorage`, so they stay in this tab only; another user opening the link starts fresh. **Copy my feedback** copies it; **Download feedback (JSON)** downloads the current session’s feedback. Use **Reset this session** to clear the current tab.
 
