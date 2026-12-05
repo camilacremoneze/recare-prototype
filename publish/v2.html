@@ -456,6 +456,7 @@
   .alt small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
   .alt .ico { font-size: 19px; }
   .alt { position: relative; }
+  .alt[disabled] { opacity: .45; cursor: default; }
   .alt-open { position: absolute; top: 8px; right: 9px; color: var(--muted); font-size: 15px; }
   .alt-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 9px; color: var(--muted); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
   .alt-divider::before, .alt-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
@@ -1239,35 +1240,41 @@ function localRoute() {
     </div>`;
 }
 const ALTERNATIVES = [
-  { id: 'cafe', ico: '☕', title: 'Repair café', note: 'Fix it together, often free', text: 'Bring the item and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the item and parts', 'Fix it together'] },
-  { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple repair at home', text: 'A short guide for a simple repair. No special tools needed.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
-  { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'Repair, resell, or donate', text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
-  { id: 'notify', ico: '🔔', title: 'Notify me', note: 'Tell me when a route opens', text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
+  { id: 'cafe', ico: '☕', title: 'Repair café', note: 'For later.', disabled: true, text: 'Bring the item and any parts. Volunteers help you repair it, usually free or low cost.', steps: ['Find a café near you', 'Bring the item and parts', 'Fix it together'] },
+  { id: 'diy', ico: '✂️', title: 'DIY guide', note: 'A simple repair at home', disabled: false, detail: {
+    Clothing: { text: 'A short guide for a simple clothing repair.', steps: ['Check the seam and fabric', 'Use a matching needle and thread', 'Follow the stitch pattern'] },
+    Footwear: { text: 'A short guide for a simple shoe repair.', steps: ['Check the sole and upper', 'Use shoe adhesive or stitching', 'Let it cure before wearing'] },
+    Other: { text: 'A short guide for a simple repair on this item.', steps: ['Check the item and tools', 'Use the right repair guide', 'Test it before using'] }
+  } },
+  { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'For later.', disabled: true, text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
+  { id: 'notify', ico: '🔔', title: 'Notify me', note: 'For later.', disabled: true, text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
 ];
 function altById(id) { return ALTERNATIVES.find(a => a.id === id); }
 function alternativesGrid() {
   return `
     <div class="alt-divider"><span>Other ways to keep it in use</span></div>
     <div class="alt-grid">
-      ${ALTERNATIVES.map(a => `<button class="alt" data-action="alt" data-alt="${a.id}"><span class="ico">${a.ico}</span><b>${a.title}</b><small>${a.note}</small><span class="alt-open">›</span></button>`).join('')}
+      ${ALTERNATIVES.map(a => `<button class="alt" data-action="alt" data-alt="${a.id}" ${a.disabled ? 'disabled' : ''}><span class="ico">${a.ico}</span><b>${a.title}</b><small>${a.disabled ? 'For later.' : a.note}</small>${a.disabled ? '' : '<span class="alt-open">›</span>'}</button>`).join('')}
     </div>`;
 }
 function alternatives() {
   return `<div class="status warn"><span class="icon">!</span><span><b>No standard repair route found.</b><br>Here are other ways to keep it in use.</span></div>${alternativesGrid()}`;
 }
 function altScreen() {
-  const a = altById(state.alt) || ALTERNATIVES[0];
+  const found = altById(state.alt);
+  const a = found && !found.disabled ? found : ALTERNATIVES.find(x => !x.disabled) || ALTERNATIVES[0];
+  const detail = a.detail ? (a.detail[state.category] || a.detail.Other || a.detail.Clothing) : { text: a.text, steps: a.steps };
   return `
     ${header('Other option', '')}
     <div class="app-body">
       <div class="alt-hero">
         <span class="alt-hero-icon">${a.ico}</span>
         <h1 class="display sm">${a.title}</h1>
-        <p class="sub">${a.text}</p>
+        <p class="sub">${detail.text}</p>
       </div>
       <div class="item-card" style="margin-top:12px">
         <div class="brand">Next steps</div>
-        <ol class="alt-steps">${a.steps.map(step => `<li>${step}</li>`).join('')}</ol>
+        <ol class="alt-steps">${detail.steps.map(step => `<li>${step}</li>`).join('')}</ol>
       </div>
       <p class="fine">This is an alternative route, not a standard repair quote.</p>
     </div>
@@ -1913,12 +1920,15 @@ function handleAction(action, data) {
       state.radius = Number(data.radius);
       render();
       return;
-    case 'alt':
+    case 'alt': {
+      const a = altById(data.alt);
+      if (!a || a.disabled) return;
       state.alt = data.alt;
       state.altFrom = state.screen === 'repair' ? 'repair' : 'check';
       state.screen = 'alt';
       render();
       return;
+    }
     case 'alt-back':
       state.screen = state.altFrom || 'check';
       state.alt = '';
