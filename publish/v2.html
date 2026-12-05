@@ -439,6 +439,12 @@
   .route-bullets { list-style: none; padding: 0; margin: 9px 0 0; display: grid; gap: 5px; }
   .route-bullets li { font-size: 10px; color: var(--muted); display: flex; gap: 6px; }
   .route-bullets li::before { content: "✓"; color: var(--green); font-weight: 800; }
+  .local-list { display: grid; gap: 7px; margin-top: 9px; }
+  .local-store { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 9px 10px; }
+  .local-store.selected { border-color: var(--green); background: var(--green-soft); }
+  .local-store b { display: block; font-size: 11.5px; }
+  .local-store small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 1px; }
+  .local-store .price { font-family: Georgia, serif; font-size: 15px; white-space: nowrap; }
   .radius { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
   .radius span { font-size: 10px; color: var(--muted); margin-right: 2px; }
   .radius button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 8px; font-size: 10px; }
@@ -652,6 +658,11 @@ const BRANDS = {
   levis: { name: "Levi's", item: '501 Original Jeans', fabric: '100% cotton denim', care: 'Wash inside out' }
 };
 
+const LOCAL_STORES = [
+  { id: 'corner', name: 'Corner Repairs', minKm: 5, base: 37 },
+  { id: 'stitch', name: 'Stitch Studio', minKm: 10, base: 30 },
+  { id: 'hood', name: 'Neighbourhood Fix', minKm: 15, base: 22 }
+];
 const DAMAGE_BY_CATEGORY = {
   Clothing: [
     { id: 'seam', label: 'Seam coming apart', note: 'A stitched seam has opened.' },
@@ -703,6 +714,7 @@ const state = {
   scenario: 'happy',
   route: 'brand',
   shipping: '',
+  localStoreId: 'corner',
   radius: 10,
   scanning: false,
   scanned: false,
@@ -800,18 +812,38 @@ function damageLabel() {
   const d = opts.find(x => x.id === state.damage) || opts[0];
   return d.label;
 }
+function availableLocalStores() {
+  if (state.scenario === 'no-local') return [];
+  return LOCAL_STORES.filter(s => s.minKm <= state.radius);
+}
+function selectedLocalStore() {
+  const stores = availableLocalStores();
+  return stores.find(s => s.id === state.localStoreId) || stores[0] || null;
+}
+function localStorePrice(store) {
+  if (!store) return isFootwear() ? 'From €30' : 'From €20';
+  if (state.scenario === 'no-quote') return 'Price after review';
+  return '€' + (store.base + (isFootwear() ? 10 : 0));
+}
 function priceFor(route, scenario) {
   if (scenario === 'no-quote') return 'Price after review';
-  if (isFootwear()) return route === 'local' ? 'From €30' : '€35–50';
-  if (route === 'local') return 'From €20';
-  return '€25–40';
+  if (route === 'local') {
+    const store = selectedLocalStore();
+    if (store) return '€' + (store.base + (isFootwear() ? 10 : 0));
+    return isFootwear() ? 'From €30' : 'From €20';
+  }
+  return isFootwear() ? '€35–45' : '€25–35';
 }
 function timeFor(route, scenario) {
   if (route === 'local') return scenario === 'no-quote' ? '1–2 weeks' : '1–2 weeks';
   return '3–4 weeks';
 }
 function routeName() {
-  return state.route === 'local' ? 'Local repair shop' : state.brand + ' repair service';
+  if (state.route === 'local') {
+    const store = selectedLocalStore();
+    return store ? store.name : 'Local repair shop';
+  }
+  return state.brand + ' repair service';
 }
 function statusFor() {
   if (state.scenario === 'no-repair' || state.route === 'alternative') return 'Idea saved';
@@ -1224,29 +1256,30 @@ function brandRoute() {
 function localRoute() {
   const disabled = state.scenario === 'no-local';
   const selected = state.route === 'local' && !disabled;
+  const stores = availableLocalStores();
+  const countLabel = disabled ? '—' : `${stores.length} ${stores.length === 1 ? 'store' : 'stores'}`;
   return `
-    <div class="route-card ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}" data-action="route" data-route="local" role="button" tabindex="0" ${disabled ? 'aria-disabled="true"' : ''}>
+    <div class="route-card ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}">
       <div class="route-top">
-        <div><b>Local repair shop</b><p class="sub">${disabled ? 'No shops within ' + state.radius + ' km' : 'Nearby, usually faster'}</p></div>
-        <div class="price">${disabled ? '—' : escape(priceFor('local', state.scenario))}</div>
+        <div><b>Local repair shops</b><p class="sub">${disabled ? 'No shops within ' + state.radius + ' km' : 'Nearby, usually faster'}</p></div>
+        <div class="price">${countLabel}</div>
       </div>
-      ${disabled ? `
-        <div class="radius">
-          <span>Search</span>
-          ${[5, 10, 25].map(r => `<button class="${state.radius === r ? 'on' : ''}" data-action="radius" data-radius="${r}">${r} km</button>`).join('')}
+      <div class="radius">
+        <span>Within</span>
+        ${[[5, '5 km'], [10, '10 km'], [15, '15+ km']].map(([r, label]) => `<button class="${state.radius === r ? 'on' : ''}" data-action="radius" data-radius="${r}">${label}</button>`).join('')}
+      </div>
+      ${disabled ? `<p class="fine">Try a wider search, or use the brand route.</p>` : `
+        <div class="local-list">
+          ${stores.map(store => {
+            const active = selected && selectedLocalStore() && selectedLocalStore().id === store.id;
+            return `<button class="local-store ${active ? 'selected' : ''}" data-action="local-store" data-store="${store.id}"><span><b>${escape(store.name)}</b><small>${store.minKm === 15 ? '15+ km' : store.minKm + ' km'}</small></span><span class="price">${escape(localStorePrice(store))}</span></button>`;
+          }).join('')}
         </div>
-        <p class="fine">Try a wider search, or use the brand route.</p>
-      ` : `
         <ul class="route-bullets">
           <li>${escape(timeFor('local', state.scenario))} — the shop confirms before you pay</li>
-          <li>${state.scenario === 'no-quote' ? 'Price is set after the shop sees the item' : 'Written quote before work starts'}</li>
           <li>Drop off at the shop, or book a courier</li>
           <li>Pay in the shop or by link</li>
-        </ul>
-        <div class="radius">
-          <span>Within</span>
-          ${[5, 10, 25].map(r => `<button class="${state.radius === r ? 'on' : ''}" data-action="radius" data-radius="${r}">${r} km</button>`).join('')}
-        </div>`}
+        </ul>`}
     </div>`;
 }
 const ALTERNATIVES = [
@@ -1340,7 +1373,7 @@ function repairScreen() {
   const ctaLabel = scenario === 'no-repair'
     ? 'Save this item'
     : state.route === 'local'
-      ? (scenario === 'no-quote' ? 'Request a quote' : 'Continue with local')
+      ? (scenario === 'no-quote' ? 'Request a quote' : `Continue with ${selectedLocalStore() ? selectedLocalStore().name : 'local'}`)
       : `Continue with ${state.brand}`;
   return `
     ${header('Repair options', '3 of 3')}
@@ -1981,6 +2014,14 @@ function handleAction(action, data) {
       return;
     case 'radius':
       state.radius = Number(data.radius);
+      if (!availableLocalStores().some(s => s.id === state.localStoreId)) {
+        state.localStoreId = availableLocalStores()[0]?.id || 'corner';
+      }
+      render();
+      return;
+    case 'local-store':
+      state.route = 'local';
+      state.localStoreId = data.store;
       render();
       return;
     case 'alt': {
@@ -2168,6 +2209,8 @@ function applyHash() {
   if (p.has('route')) state.route = p.get('route');
   if (p.has('damage')) state.damage = p.get('damage');
   if (p.has('alt')) state.alt = p.get('alt');
+  if (p.has('radius')) state.radius = Number(p.get('radius'));
+  if (p.has('localStore')) state.localStoreId = p.get('localStore');
   if (p.has('altFrom')) state.altFrom = p.get('altFrom');
   if (p.has('scanned')) state.scanned = p.get('scanned') === '1';
   if (p.has('saves')) state.sessionSaves = Number(p.get('saves'));
