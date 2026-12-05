@@ -44,7 +44,7 @@ The capture screen is scan-only: scan the brand tag, then the care label or skip
 
 The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. Footwear gets shoe-specific damage options and a €10 quote adjustment; “Something else” is disabled for later.
 
-Local shops change with the radius: 5 km shows one shop at €37, 10 km shows two at €37/€30, and 15+ km shows three at €37/€30/€22; shoes add €10. Selecting a shop updates the route, price, and request.
+Local shops change with the radius: 5 km shows one shop at €32–37, 10 km shows two at €32–37/€27–32, and 15+ km shows three at €32–37/€27–32/€24–29; shoes add €10. Selecting a shop updates the route, price, and request.
 
 The request screen shows how the item gets there and back: drop off free, courier pickup +€10, or mail +€5 with +1 week, with a short path from you to the shop and back.
 

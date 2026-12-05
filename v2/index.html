@@ -494,6 +494,8 @@
   .next { margin: 14px 0 0; }
   .next h3 { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
   .next ol { margin: 0; padding-left: 17px; display: grid; gap: 7px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .step-btn { border: 0; background: transparent; padding: 0; margin: 0; text-align: left; font: inherit; color: inherit; width: 100%; cursor: pointer; }
+  .step-btn:hover { color: var(--ink); }
   .next li b { color: var(--ink); }
   .fine { font-size: 10px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
   .check {
@@ -533,6 +535,19 @@
   .rating .scale label:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
   .thanks { text-align: center; padding-top: 28px; }
   .thanks .check { margin-bottom: 10px; }
+
+  /* ---------- modal / sheet ---------- */
+  #modal-root { position: absolute; inset: 0; z-index: 80; pointer-events: none; }
+  #modal-root:empty { display: none; }
+  .modal-layer { pointer-events: auto; position: absolute; inset: 0; background: rgba(18,30,25,.55); display: grid; place-items: center; padding: 18px; }
+  .modal-card { width: min(340px, 100%); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 16px 22px 16px 24px; padding: 18px; box-shadow: 5px 6px 0 rgba(31,61,51,.18); }
+  .modal-card .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .modal-card h2 { margin: 0 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: 24px; line-height: 1.05; color: var(--ink); }
+  .modal-card p { margin: 0 0 10px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .modal-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 11px; }
+  .modal-row b { color: var(--ink); }
+  .modal-close { border: 1px solid var(--line); background: #fff; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; flex: 0 0 auto; }
+  body.draft .modal-card { border-radius: 14px 20px 14px 22px; }
 
   /* small screens */
   @media (max-width: 900px) {
@@ -646,6 +661,7 @@
       <span class="right"><span>◐</span><span class="bar"></span></span>
     </div>
     <div class="app" id="app" aria-live="polite"></div>
+    <div id="modal-root"></div>
   </main>
 </div>
 
@@ -659,9 +675,9 @@ const BRANDS = {
 };
 
 const LOCAL_STORES = [
-  { id: 'corner', name: 'Corner Repairs', minKm: 5, base: 37 },
-  { id: 'stitch', name: 'Stitch Studio', minKm: 10, base: 30 },
-  { id: 'hood', name: 'Neighbourhood Fix', minKm: 15, base: 22 }
+  { id: 'corner', name: 'Corner Repairs', minKm: 5, low: 32, high: 37 },
+  { id: 'stitch', name: 'Stitch Studio', minKm: 10, low: 27, high: 32 },
+  { id: 'hood', name: 'Neighbourhood Fix', minKm: 15, low: 24, high: 29 }
 ];
 const DAMAGE_BY_CATEGORY = {
   Clothing: [
@@ -737,6 +753,7 @@ const state = {
   scenario: 'happy',
   route: 'brand',
   shipping: '',
+  modal: null,
   localStoreId: 'corner',
   radius: 10,
   scanning: false,
@@ -829,6 +846,7 @@ function resetWorkingItem() {
   state.manualReason = 'manual';
   state.error = '';
   state.alt = '';
+  state.modal = null;
   state.scenario = 'happy';
   state.route = 'brand';
 }
@@ -846,16 +864,17 @@ function selectedLocalStore() {
   return stores.find(s => s.id === state.localStoreId) || stores[0] || null;
 }
 function localStorePrice(store) {
-  if (!store) return isFootwear() ? 'From €30' : 'From €20';
+  if (!store) return isFootwear() ? '€34–47' : '€24–37';
   if (state.scenario === 'no-quote') return 'Price after review';
-  return '€' + (store.base + (isFootwear() ? 10 : 0));
+  const bump = isFootwear() ? 10 : 0;
+  return `€${store.low + bump}–${store.high + bump}`;
 }
 function priceFor(route, scenario) {
   if (scenario === 'no-quote') return 'Price after review';
   if (route === 'local') {
     const store = selectedLocalStore();
-    if (store) return '€' + (store.base + (isFootwear() ? 10 : 0));
-    return isFootwear() ? 'From €30' : 'From €20';
+    if (store) return localStorePrice(store);
+    return isFootwear() ? '€34–47' : '€24–37';
   }
   return isFootwear() ? '€35–45' : '€25–35';
 }
@@ -1327,6 +1346,17 @@ const ALTERNATIVES = [
   { id: 'reuse', ico: '♻️', title: 'Creative reuse', note: 'For later.', disabled: true, text: 'If a repair is not possible, keep the item in use another way.', steps: ['Photograph the item and damage', 'Try a resale or swap app', 'Donate to a local clothing scheme'] },
   { id: 'notify', ico: '🔔', title: 'Notify me', note: 'For later.', disabled: true, text: 'Save the item and we will message you when a repair route opens.', steps: ['Save the item and damage', 'Choose email or app alerts', 'We message you when a route opens'] }
 ];
+const SHIPPING_INFO = {
+  dropoff: { title: 'Drop off', text: 'Take the item to the shop. Pick it up when it is ready.', cost: 'Free', time: 'No extra time' },
+  courier: { title: 'Courier pickup', text: 'Book a pickup from your address. The shop sends it back by tracked delivery.', cost: '+€10', time: 'No extra time' },
+  mail: { title: 'Mail', text: 'Send it with a prepaid label. The shop sends it back by tracked delivery.', cost: '+€5', time: '+1 week' }
+};
+const STEP_INFO = {
+  send: { title: 'Send it', text: 'Choose drop off, courier, or mail. Courier adds €10; mail adds €5 and one week.' },
+  confirm: { title: 'The shop confirms', text: 'The shop checks the item and sends the final quote and timing. Nothing is charged yet.' },
+  approve: { title: 'You approve', text: 'Review the quote. Approve it to start, or cancel if it does not work for you.' },
+  return: { title: 'Repair and return', text: 'The shop repairs it. Pick it up at the shop or get tracked return delivery.' }
+};
 function altById(id) { return ALTERNATIVES.find(a => a.id === id); }
 function alternativesGrid() {
   return `
@@ -1465,7 +1495,7 @@ function requestScreen() {
       <div class="ship">
         <h3>How it gets there</h3>
         <div class="ship-options">
-          ${[['dropoff','Drop off'],['courier','Courier pickup'],['mail','Mail']].map(([id,label]) => `<button class="${shipping === id ? 'on' : ''}" data-action="shipping" data-shipping="${id}">${label}</button>`).join('')}
+          ${[['dropoff','Drop off'],['courier','Courier pickup'],['mail','Mail']].map(([id,label]) => `<button class="${shipping === id ? 'on' : ''}" data-action="shipping-info" data-shipping="${id}">${label}</button>`).join('')}
         </div>
         <p class="fine">${shippingCopy}</p>
       </div>
@@ -1475,10 +1505,10 @@ function requestScreen() {
       <div class="next">
         <h3>What happens next</h3>
         <ol>
-          <li><b>Send it.</b> Drop off, book a courier, or use a prepaid mail label.</li>
-          <li><b>The shop confirms.</b> You get a message with the final quote and timing.</li>
-          <li><b>You approve.</b> Nothing is charged before you say yes.</li>
-          <li><b>Repair and return.</b> We tell you when it is ready and how to get it back.</li>
+          <li><button class="step-btn" data-action="step-info" data-step="send"><b>Send it.</b> Drop off, book a courier, or use a prepaid mail label.</button></li>
+          <li><button class="step-btn" data-action="step-info" data-step="confirm"><b>The shop confirms.</b> You get a message with the final quote and timing.</button></li>
+          <li><button class="step-btn" data-action="step-info" data-step="approve"><b>You approve.</b> Nothing is charged before you say yes.</button></li>
+          <li><button class="step-btn" data-action="step-info" data-step="return"><b>Repair and return.</b> We tell you when it is ready and how to get it back.</button></li>
         </ol>
       </div>
       <p class="fine">Every repair includes a 1-year guarantee. If something is not right, the shop will make it right.</p>
@@ -1579,6 +1609,37 @@ function feedbackScreen() {
     <div class="app-cta">${cta('Send feedback', 'submit-feedback')}</div>`;
 }
 
+function renderModal() {
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  if (!state.modal) { root.innerHTML = ''; return; }
+  const isShipping = state.modal.type === 'shipping';
+  const info = isShipping ? SHIPPING_INFO[state.modal.key] : STEP_INFO[state.modal.key];
+  if (!info) { root.innerHTML = ''; return; }
+  root.innerHTML = `
+    <div class="modal-layer">
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div><span class="eyebrow">${isShipping ? 'Shipping option' : 'What happens next'}</span><h2>${escape(info.title)}</h2></div>
+          <button class="modal-close" data-action="close-modal" aria-label="Close">×</button>
+        </div>
+        <p>${escape(info.text)}</p>
+        ${isShipping ? `<div class="modal-row"><span>Cost</span><b>${escape(info.cost)}</b></div><div class="modal-row"><span>Time</span><b>${escape(info.time)}</b></div>` : ''}
+        <div class="modal-actions" style="margin-top:14px">
+          ${isShipping ? `<button class="cta" data-action="shipping" data-shipping="${state.modal.key}">Use this option</button>` : `<button class="cta" data-action="close-modal">Got it</button>`}
+        </div>
+        ${isShipping ? '<div class="center" style="margin-top:4px"><button class="link muted" data-action="close-modal">Cancel</button></div>' : ''}
+      </div>
+    </div>`;
+}
+function openModal(type, key) {
+  state.modal = { type, key };
+  renderModal();
+}
+function closeModal() {
+  state.modal = null;
+  renderModal();
+}
 function render() {
   const screens = {
     intro: introScreen, home, scan: scanScreen, capture: captureScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
@@ -1587,6 +1648,7 @@ function render() {
   };
   const fn = screens[state.screen] || home;
   app.innerHTML = fn();
+  renderModal();
 }
 
 /* ---------- actions ---------- */
@@ -1595,6 +1657,7 @@ function go(screen) {
   state.screen = screen;
   state.scanning = false;
   state.error = '';
+  state.modal = null;
   render();
 }
 function startScan(target, image) {
@@ -2147,7 +2210,17 @@ function handleAction(action, data) {
       return;
     case 'shipping':
       state.shipping = data.shipping;
+      state.modal = null;
       render();
+      return;
+    case 'shipping-info':
+      openModal('shipping', data.shipping);
+      return;
+    case 'step-info':
+      openModal('step', data.step);
+      return;
+    case 'close-modal':
+      closeModal();
       return;
     case 'save-record':
       saveRecord();
