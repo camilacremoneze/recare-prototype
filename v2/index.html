@@ -522,18 +522,82 @@
     .phone { height: 92vh; }
     .display { font-size: 30px; }
   }
+
+  /* ---------- draft skin ---------- */
+  body.draft {
+    background-color: #e8e0d1;
+    background-image: radial-gradient(#d3c9b8 1px, transparent 1px);
+  }
+  body.draft .phone {
+    background-color: #fbf7ed;
+    background-image: radial-gradient(#e3dccd 1px, transparent 1px);
+    background-size: 14px 14px;
+    box-shadow: 10px 12px 0 rgba(31,61,51,.16), 0 24px 60px rgba(31,61,51,.18);
+  }
+  body.draft .display { position: relative; }
+  body.draft .display::after {
+    content: ""; display: block; width: 52px; height: 3px; margin-top: 5px;
+    background: var(--orange); border-radius: 2px; transform: rotate(-1.5deg);
+  }
+  body.draft .thanks .display::after { margin-left: auto; margin-right: auto; }
+  body.draft .entry-card, body.draft .capture-card, body.draft .item-card,
+  body.draft .route-card, body.draft .summary, body.draft .record,
+  body.draft .ai-check, body.draft .alt, body.draft .option,
+  body.draft .intro-real {
+    border: 1.5px solid var(--ink);
+    border-radius: 14px 20px 14px 22px;
+    box-shadow: 3px 4px 0 rgba(31,61,51,.12);
+    background: #fffdf7;
+  }
+  body.draft .test-note, body.draft .empty, body.draft .recent-card {
+    border: 1.5px dashed var(--ink);
+    border-radius: 12px 16px 12px 18px;
+    background: rgba(255,253,247,.7);
+    box-shadow: 2px 3px 0 rgba(31,61,51,.08);
+  }
+  body.draft .test-note.done {
+    background: var(--green-soft); border-style: solid; border-color: var(--green);
+  }
+  body.draft .capture-card.done {
+    background: var(--green-soft); border-color: var(--green);
+  }
+  body.draft .option.selected, body.draft .route-card.selected {
+    border-color: var(--green); background: var(--green-soft);
+    box-shadow: 3px 4px 0 rgba(47,93,74,.16);
+  }
+  body.draft .option[disabled] { border-style: dashed; }
+  body.draft .cta {
+    border: 1.5px solid var(--ink);
+    border-radius: 12px 18px 12px 20px;
+    box-shadow: 3px 4px 0 rgba(31,61,51,.2);
+  }
+  body.draft .cta.secondary {
+    border-color: var(--green); box-shadow: 3px 4px 0 rgba(47,93,74,.12);
+  }
+  body.draft .pill { border: 1px dashed currentColor; background: transparent; }
+  body.draft .home-top .pill { transform: rotate(-2deg); }
+  body.draft .fine, body.draft .helper { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  body.draft .label-pair { position: relative; }
+  body.draft .label-pair::before {
+    content: ""; position: absolute; top: -7px; left: 50%; width: 74px; height: 16px;
+    background: rgba(217,164,65,.5); border-radius: 2px;
+    transform: translateX(-50%) rotate(-2.5deg);
+    box-shadow: 0 2px 2px rgba(31,61,51,.08);
+  }
+  body.draft .intro h1 { text-shadow: 2px 2px 0 rgba(217,164,65,.18); }
+  body.draft .intro .lede { font-family: Georgia, serif; font-style: italic; }
 </style>
 </head>
-<body>
+<body class="draft">
 <div class="page">
   <aside class="intro">
     <div class="brandline"><span class="dot"></span> Re:Care · Prototype v2</div>
     <h1>From a label to a repair route.</h1>
-    <p class="lede">Scan a care label or type a brand. We use that item everywhere — the quote, the route, and the record you keep.</p>
+    <p class="lede">Capture the brand tag and care label, or type a brand. We use that item everywhere — the quote, the route, and the record you keep.</p>
 
     <h2>What changed</h2>
     <ul class="changes">
-      <li>Scan the label or type the brand, with one shared item</li>
+      <li>Capture the brand tag and care label, with one shared item</li>
       <li>Brand and item carried through every screen</li>
       <li>Plain-language timing, payment, and guarantee</li>
       <li>Local distance control and creative alternatives</li>
@@ -547,7 +611,8 @@
       <button class="demo-btn" data-action="scenario" data-scenario="no-local">No local shop</button>
       <button class="demo-btn" data-action="scenario" data-scenario="no-quote">No price yet</button>
     </div>
-    <p class="foot">Mock data. The scan is simulated for the pitch; the flow and saved record are real.</p>
+    <p class="foot">Mock data. OCR is real; partner data, prices, and booking are simulated.</p>
+    <button class="reset" data-action="toggle-skin">Draft look: on</button>
     <button class="reset" data-action="restart">Reset this session</button>
   </aside>
 
@@ -1517,6 +1582,13 @@ function seedDemoRecord() {
 function handleAction(action, data) {
   switch (action) {
     case 'noop': return;
+    case 'toggle-skin': {
+      const on = document.body.classList.toggle('draft');
+      try { sessionStorage.setItem('recare_v2_draft', on ? '1' : '0'); } catch (e) {}
+      const btn = document.querySelector('[data-action="toggle-skin"]');
+      if (btn) btn.textContent = 'Draft look: ' + (on ? 'on' : 'off');
+      return;
+    }
     case 'intro-start':
       try { sessionStorage.setItem('recare_v2_intro_seen', '1'); } catch (e) {}
       state.screen = 'home';
@@ -1977,6 +2049,9 @@ document.addEventListener('change', (e) => {
     reader.readAsDataURL(e.target.files[0]);
   }
 });
+try { if (sessionStorage.getItem('recare_v2_draft') === '0') document.body.classList.remove('draft'); } catch (e) {}
+const skinBtn = document.querySelector('[data-action="toggle-skin"]');
+if (skinBtn) skinBtn.textContent = 'Draft look: ' + (document.body.classList.contains('draft') ? 'on' : 'off');
 window.addEventListener('hashchange', applyHash);
 applyHash();
 </script>
