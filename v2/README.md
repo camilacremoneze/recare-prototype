@@ -38,6 +38,8 @@ The sample brand tag and care label are generated in the browser and read with r
 
 If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing, Footwear, or Other). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. Each alternative opens its own steps page.
 
+The capture screen is scan-only: scan the brand tag, then the care label or skip care. Upload and type are still available from the home tabs and the unreadable state. After a save, the entry used is disabled until three saves, so the next repair uses a different start; **Reset this session** re-enables all. The type field clears after each save.
+
 ## Validation and feedback
 
 The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. Footwear gets shoe-specific damage options and a €10 quote adjustment; “Something else” is disabled for later.
@@ -50,4 +52,4 @@ The brand data is preset for four brands, and there is no live LLM, payment, or 
 
 ## Test
 
-Five short sessions, about 10–15 minutes each. Each person captures the brand tag and care label (or skips care), saves three records (for example, a happy path, a no-repair alternative, and a local or no-quote route), then completes the in-app survey. The survey unlocks after the third save; use **Reset this session** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.
+Five short sessions, about 10–15 minutes each. Each person saves three records using a different start each time (capture, type, upload), then completes the in-app survey. The survey unlocks after the third save; use **Reset this session** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.

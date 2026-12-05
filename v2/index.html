@@ -233,6 +233,7 @@
     color: var(--muted);
   }
   .segmented button.active { background: var(--green); color: #fff; }
+  .segmented button:disabled { opacity: .35; cursor: default; }
   .entry-card {
     border: 1.5px solid var(--line);
     background: #fff;
@@ -619,7 +620,7 @@
       <button class="demo-btn" data-action="scenario" data-scenario="no-local">No local shop</button>
       <button class="demo-btn" data-action="scenario" data-scenario="no-quote">No price yet</button>
     </div>
-    <p class="foot">Mock data. OCR is real; partner data, prices, and booking are simulated.</p>
+    <p class="foot">Sample labels and partner data are mocked; OCR reads the samples.</p>
     <button class="reset" data-action="toggle-skin">Draft look: on</button>
     <button class="reset" data-action="restart">Reset this session</button>
   </aside>
@@ -711,6 +712,7 @@ const state = {
   captureBrandOcr: false,
   captureCareOcr: false,
   scanImage: '',
+  scanMode: 'camera',
   ocrText: '',
   ocrSource: 'demo',
   scanStatus: 'ok',
@@ -743,6 +745,45 @@ function setBrand(raw, source) {
     state.care = 'Care to confirm';
   }
   state.source = source;
+}
+function usedEntries() {
+  if (state.sessionSaves >= 3) return [];
+  return [...new Set(state.records.slice(0, 3).map(r => r.entry).filter(Boolean))];
+}
+function entryDisabled(entry) {
+  return usedEntries().includes(entry);
+}
+function ensureEntry() {
+  if (entryDisabled(state.entry)) {
+    const next = ['scan', 'type', 'upload'].find(e => !entryDisabled(e));
+    if (next) state.entry = next;
+  }
+}
+function resetWorkingItem() {
+  state.brand = '';
+  state.item = '';
+  state.fabric = 'To confirm';
+  state.care = 'To confirm';
+  state.category = 'Clothing';
+  state.damage = 'seam';
+  state.damageNote = '';
+  state.source = 'typed';
+  state.typedValue = '';
+  state.captureBrand = false;
+  state.captureCare = false;
+  state.captureBrandOcr = false;
+  state.captureCareOcr = false;
+  state.scanImage = '';
+  state.ocrText = '';
+  state.ocrSource = 'demo';
+  state.scanStatus = 'ok';
+  state.scanning = false;
+  state.scanned = false;
+  state.editing = false;
+  state.error = '';
+  state.alt = '';
+  state.scenario = 'happy';
+  state.route = 'brand';
 }
 function damageLabel() {
   const opts = damageOptions();
@@ -848,14 +889,14 @@ function makeCareLabelImage() {
 function scanVisual(scanning) {
   const fallback = state.captureTarget === 'care' ? state.careLabel : state.brandTag;
   const src = state.scanImage || fallback;
-  const uploaded = state.scanImage && state.scanImage !== state.brandTag && state.scanImage !== state.careLabel;
+  const uploaded = state.scanMode === 'upload' || (state.scanImage && state.scanImage !== state.brandTag && state.scanImage !== state.careLabel);
   const label = state.captureTarget === 'care' ? 'Care label' : 'Brand tag';
   return `
     <div class="label-shot">
       <div class="camera-frame"></div>
       <span class="ocr-badge">AI OCR</span>
       <img class="label-photo" src="${src}" alt="${label}">
-      ${scanning ? '' : '<div class="scanline"></div>'}
+      ${scanning || uploaded ? '' : '<div class="scanline"></div>'}
       <div class="camera-note">${uploaded ? 'Uploaded photo · on-device OCR' : label + ' · on-device OCR'}</div>
     </div>`;
 }
@@ -881,31 +922,26 @@ function introScreen() {
     ${header('Welcome', 'v2', false)}
     <div class="app-body">
       <span class="eyebrow">Re:Care · Prototype v2</span>
-      <h1 class="display">Try a repair, your way.</h1>
-      <p class="sub">Scan the brand tag and care label, type a brand, or upload a photo. Most of this is a mock — the scan and some data are simulated — but a few moments are real, and we hope it feels like the experience.</p>
-      <div class="label-pair" style="background:#13231d;border-radius:16px;padding:14px 10px;margin:10px 0">
-        <img src="${state.brandTag}" alt="Brand tag">
-        <img src="${state.careLabel}" alt="Care label">
-      </div>
-      <div class="intro-row"><span class="intro-dot">1</span><span><b>Capture the labels</b><small>Brand/product tag and care label — or type the brand.</small></span></div>
-      <div class="intro-row"><span class="intro-dot">2</span><span><b>See the route</b><small>Cost, time, payment, guarantee, and local options.</small></span></div>
-      <div class="intro-row"><span class="intro-dot">3</span><span><b>Save the record</b><small>After three saves, the quick survey unlocks.</small></span></div>
+      <h1 class="display">A repair route, from label to record.</h1>
+      <p class="sub">Re:Care turns a clothing or footwear item into a repair quote, a route, and a saved record. Start by capturing the labels, typing a brand, or uploading a photo.</p>
       <div class="intro-real">
-        <p><b>Real:</b> on-device OCR, saved records, feedback export.</p>
-        <p><b>Mock:</b> partner data, prices, payments, and booking.</p>
+        <p><b>Mock:</b> sample labels, partner data, prices, payments, booking.</p>
+        <p><b>Real:</b> OCR, saved records, feedback.</p>
       </div>
-      <p class="fine">Have fun. No email needed.</p>
+      <p class="sub" style="margin-top:12px">Try four cases: happy path, no repair, no local shop, no price yet. Save 3 records to unlock the survey.</p>
+      <p class="fine">Have fun.</p>
     </div>
-    <div class="app-cta">${cta('Start exploring', 'intro-start')}</div>`;
+    <div class="app-cta">${cta('Start', 'intro-start')}</div>`;
 }
 function testNote() {
   const n = Math.min(state.sessionSaves, 3);
   if (n >= 3) {
     return `<button class="test-note done" data-action="feedback"><span><b>Test complete.</b> One last step: the quick survey.</span><span class="test-count">3 / 3</span></button>`;
   }
-  return `<div class="test-note"><span>For this test: save 3 repair records, then answer the quick survey.</span><span class="test-count">${n} / 3</span></div>`;
+  return `<div class="test-note"><span>Save 3 records, using a different start each time. Then answer the survey.</span><span class="test-count">${n} / 3</span></div>`;
 }
 function home() {
+  ensureEntry();
   const entry = state.entry;
   let body = '';
   if (entry === 'scan') {
@@ -914,7 +950,7 @@ function home() {
         <div class="head">
           <div>
             <h3>Capture the labels</h3>
-            <p>The brand is on the tag; the fabric is on the care label. Capture both — or type what you know.</p>
+            <p>Brand on the tag, fabric on the care label.</p>
           </div>
           <div class="thumb">▣</div>
         </div>
@@ -928,15 +964,12 @@ function home() {
     body = `
       <div class="entry-card">
         <h3>Type the brand</h3>
-        <p>We will match the item and repair options.</p>
+        <p>We will match the item and route.</p>
         <div class="field" style="margin-top:12px">
           <label for="brand-input">Brand</label>
           <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
         </div>
-        <div class="suggestions">
-          ${Object.values(BRANDS).map(b => `<button class="sug" data-action="pick-brand" data-brand="${escape(b.name)}">${escape(b.name)}</button>`).join('')}
-        </div>
-        <p class="helper">Not listed? Type it anyway — we will use a generic route and ask for details next.</p>
+        <p class="helper">If we don’t know the brand, we’ll ask for the item.</p>
         ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
         <div style="margin-top:12px">${cta('Continue', 'type-continue')}</div>
       </div>`;
@@ -967,12 +1000,12 @@ function home() {
         <span class="pill">Prototype v2</span>
       </div>
       <h1 class="display">What needs fixing?</h1>
-      <p class="sub">Capture the brand tag and care label, type a brand, or upload a photo. We will use that item everywhere.</p>
+      <p class="sub">Capture the labels, type a brand, or upload a photo.</p>
       ${testNote()}
       <div class="segmented">
-        <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan">Capture labels</button>
-        <button class="${entry === 'type' ? 'active' : ''}" data-action="entry" data-entry="type">Type brand</button>
-        <button class="${entry === 'upload' ? 'active' : ''}" data-action="entry" data-entry="upload">Upload</button>
+        <button class="${entry === 'scan' ? 'active' : ''}" data-action="entry" data-entry="scan" ${entryDisabled('scan') ? 'disabled' : ''}>Capture labels</button>
+        <button class="${entry === 'type' ? 'active' : ''}" data-action="entry" data-entry="type" ${entryDisabled('type') ? 'disabled' : ''}>Type brand</button>
+        <button class="${entry === 'upload' ? 'active' : ''}" data-action="entry" data-entry="upload" ${entryDisabled('upload') ? 'disabled' : ''}>Upload</button>
       </div>
       ${body}
       <div class="recent">
@@ -995,37 +1028,34 @@ function captureScreen() {
     ${header('Capture labels', '1 of 3')}
     <div class="app-body">
       <h1 class="display sm">Two labels, one item.</h1>
-      <p class="sub">The brand and product are usually on the neck tag or hangtag. The care label has the fabric and washing. Capture both — or type what you know.</p>
+      <p class="sub">Scan the brand tag, then the care label — or skip care. The sample labels are mocked for this prototype.</p>
       <div class="capture-card ${brandDone ? 'done' : ''}">
         <div class="capture-head"><span class="capture-num">1</span><b>Brand &amp; product tag</b>${brandDone ? '<span class="pill">✓ Read</span>' : ''}</div>
         ${brandDone
-          ? `<div class="capture-value">${escape(state.brand)} · ${escape(state.item)}</div><p class="fine">${state.captureBrandOcr ? 'Read by AI OCR' : 'Demo brand tag'}</p>`
-          : `<p class="helper">Neck tag, hangtag, or receipt.</p>`}
+          ? `<div class="capture-value">${escape(state.brand)} · ${escape(state.item)}</div><p class="fine">${state.captureBrandOcr ? 'Mock label · OCR read' : 'Demo brand tag'}</p>`
+          : `<p class="helper">Scan the neck tag or hangtag.</p>`}
         <div class="capture-actions">
           <button class="link" data-action="scan-brand">${brandDone ? 'Rescan' : 'Scan brand tag'}</button>
-          <button class="link muted" data-action="upload-brand">Upload</button>
-          <button class="link muted" data-action="type-brand-capture">Type instead</button>
         </div>
       </div>
       <div class="capture-card ${careDone ? 'done' : ''}">
         <div class="capture-head"><span class="capture-num">2</span><b>Care &amp; fabric label</b>${careDone ? '<span class="pill">✓ Read</span>' : ''}</div>
         ${careDone
-          ? `<div class="capture-value">${escape(state.fabric)} · ${escape(state.care)}</div><p class="fine">${state.captureCareOcr ? 'Read by AI OCR' : 'Demo care label'}</p>`
-          : `<p class="helper">Inside seam or side label.</p>`}
+          ? `<div class="capture-value">${escape(state.fabric)} · ${escape(state.care)}</div><p class="fine">${state.captureCareOcr ? 'Mock label · OCR read' : 'Demo care label'}</p>`
+          : `<p class="helper">Scan the inside seam or side label.</p>`}
         <div class="capture-actions">
           <button class="link" data-action="scan-care">${careDone ? 'Rescan' : 'Scan care label'}</button>
-          <button class="link muted" data-action="upload-care">Upload</button>
           <button class="link muted" data-action="skip-care">Skip for now</button>
         </div>
       </div>
-      <p class="fine">Brand and product are required. Care details help the quote and the record, but you can add them later.</p>
+      <p class="fine">Scan the brand tag. Care is optional.</p>
       ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
-      <input id="upload-input" type="file" accept="image/*" hidden>
     </div>
     <div class="app-cta">${brandDone ? cta('Check the item', 'capture-continue') : cta('Scan brand tag', 'scan-brand')}</div>`;
 }
 function scanScreen() {
   const isCare = state.captureTarget === 'care';
+  const isUpload = state.scanMode === 'upload';
   if (state.scanned && state.scanStatus === 'unreadable') {
     const snippet = state.ocrText ? state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     return `
@@ -1036,26 +1066,28 @@ function scanScreen() {
         <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or skip it for now.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
         ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
         <div class="stack" style="margin-top:12px">
-          <button class="option" data-action="try-photo"><span><b>Try another photo</b><small>Back to the capture screen</small></span><span class="tick">›</span></button>
+          <button class="option" data-action="upload-again"><span><b>Upload another photo</b><small>Choose a new photo from this device</small></span><span class="tick">›</span></button>
+          <button class="option" data-action="scan-again"><span><b>Scan again</b><small>Use the mock camera</small></span><span class="tick">›</span></button>
           ${isCare
             ? `<button class="option" data-action="skip-care"><span><b>Skip for now</b><small>Add the care details later</small></span><span class="tick">›</span></button>
                <button class="option" data-action="use-demo"><span><b>Use the demo care label</b><small>Continue with the sample fabric and care</small></span><span class="tick">›</span></button>`
             : `<button class="option" data-action="enter-manual"><span><b>Enter the details</b><small>Type the brand, item, and category</small></span><span class="tick">›</span></button>
                <button class="option" data-action="use-demo"><span><b>Use the demo brand tag</b><small>Continue with the Patagonia sample</small></span><span class="tick">›</span></button>`}
         </div>
+        <input id="upload-input" type="file" accept="image/*" hidden>
       </div>`;
   }
   const scanning = state.scanning;
   return `
-    ${header(isCare ? 'Scan care label' : 'Scan brand tag', '1 of 3')}
+    ${header(isUpload ? 'Upload photo' : (isCare ? 'Scan care label' : 'Scan brand tag'), '1 of 3')}
     <div class="app-body">
-      <h1 class="display sm">${isCare ? 'Point at the care label.' : 'Point at the brand tag.'}</h1>
-      <p class="sub">Keep it flat and steady. We will read it on your device.</p>
+      <h1 class="display sm">${isUpload ? 'Checking your photo.' : (isCare ? 'Point to the label.' : 'Point at the brand tag.')}</h1>
+      <p class="sub">${isUpload ? 'We will look for the label text in your photo.' : 'Keep it flat and steady. We will read it on your device.'}</p>
       ${scanVisual(scanning)}
       ${scanning ? `
         <div class="scan-overlay" style="position:relative;margin-top:10px;border-radius:14px">
-          <h3>${isCare ? 'Reading the care label…' : 'Reading the brand tag…'}</h3>
-          <p>${isCare ? 'Finding the fabric and care details.' : 'Finding the brand and product.'}</p>
+          <h3>${isUpload ? 'Reading your photo…' : (isCare ? 'Reading the care label…' : 'Reading the brand tag…')}</h3>
+          <p>${isUpload ? 'Looking for label text.' : (isCare ? 'Finding the fabric and care details.' : 'Finding the brand and product.')}</p>
           <div class="scan-steps">
             <div class="scan-step done"><span class="mark">✓</span> Text found</div>
             <div class="scan-step done"><span class="mark">✓</span> ${isCare ? 'Care details found' : 'Brand matched'}</div>
@@ -1065,7 +1097,9 @@ function scanScreen() {
         </div>` : ''}
     </div>
     <div class="app-cta">
-      ${scanning ? cta('Reading…', 'noop', 'disabled') : cta(isCare ? 'Scan care label' : 'Scan brand tag', isCare ? 'scan-care' : 'scan-brand')}
+      ${scanning ? cta('Reading…', 'noop', 'disabled') : cta(isUpload ? 'Upload another photo' : (isCare ? 'Scan care label' : 'Scan brand tag'), isUpload ? 'upload-again' : (isCare ? 'scan-care' : 'scan-brand'))}
+      ${isUpload ? '' : '<button class="link muted" data-action="upload-again" style="margin-top:2px">Upload a photo instead</button>'}
+      <input id="upload-input" type="file" accept="image/*" hidden>
     </div>`;
 }
 function typeScreen() {
@@ -1073,15 +1107,12 @@ function typeScreen() {
     ${header('Type the brand', '1 of 3')}
     <div class="app-body">
       <h1 class="display sm">Which brand?</h1>
-      <p class="sub">Start typing. We will match the item and repair options — and use it everywhere.</p>
+      <p class="sub">Enter the brand. We will use it everywhere.</p>
       <div class="field">
         <label for="brand-input">Brand</label>
         <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
       </div>
-      <div class="suggestions">
-        ${Object.values(BRANDS).map(b => `<button class="sug" data-action="pick-brand" data-brand="${escape(b.name)}">${escape(b.name)}</button>`).join('')}
-      </div>
-      <p class="helper">Not listed? Type it anyway — we will use a generic route and ask for details next.</p>
+      <p class="helper">If we don’t know the brand, we’ll ask for the item.</p>
       ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
     </div>
     <div class="app-cta">${cta('Continue', 'type-continue')}</div>`;
@@ -1358,19 +1389,19 @@ function savedScreen() {
       <div class="thanks">
         <div class="check">✓</div>
         <h1 class="display sm">Saved to your repairs.</h1>
-        <p class="sub">This is the record you can come back to — not just a one-off quote.</p>
         ${recordFor(rec)}
       </div>
-      ${unlocked
-        ? `<button class="test-note done" data-action="feedback"><span><b>You saved 3 repairs.</b> One last step: the quick survey.</span><span class="test-count">3 / 3</span></button>`
-        : `<div class="test-note"><span><b>${n} of 3 repairs saved.</b> Save ${3 - n} more to unlock the quick survey.</span><span class="test-count">${n} / 3</span></div>`}
-      <p class="fine" style="text-align:center">We will remind you when the shop confirms. You can edit or cancel any time.</p>
+      <div style="margin-top:20px">
+        ${unlocked
+          ? `<div class="test-note done"><span><b>3 of 3 saved.</b></span><span class="test-count">3 / 3</span></div>`
+          : `<div class="test-note"><span><b>${n} of 3 saved.</b> ${3 - n} more to unlock the survey.</span><span class="test-count">${n} / 3</span></div>`}
+      </div>
     </div>
     <div class="app-cta">
-      ${unlocked ? cta('Start quick survey', 'feedback') : cta('Save another repair', 'home')}
+      ${unlocked ? cta('Start quick survey', 'feedback') : cta('Try another one', 'try-another')}
       <div class="row" style="justify-content:space-between;margin-top:2px">
         <button class="link muted" data-action="repairs">View my repairs</button>
-        ${unlocked ? `<button class="link muted" data-action="home">Start another</button>` : `<span></span>`}
+        ${unlocked ? `<button class="link muted" data-action="try-another">Try another one</button>` : `<span></span>`}
       </div>
     </div>`;
 }
@@ -1384,11 +1415,11 @@ function repairsScreen() {
       <h1 class="display sm">Your repair records.</h1>
       <p class="sub">Everything you save lives here — status, timing, and what happens next.</p>
       ${n >= 3
-        ? `<button class="test-note done" data-action="feedback"><span><b>Test complete.</b> Start the quick survey.</span><span class="test-count">3 / 3</span></button>`
+        ? `<div class="test-note done"><span><b>3 of 3 saved.</b></span><span class="test-count">3 / 3</span></div>`
         : `<div class="test-note"><span>Save ${3 - n} more to unlock the quick survey.</span><span class="test-count">${n} / 3</span></div>`}
       ${records.length ? records.map(recordFor).join('') : `<div class="empty">No repairs saved yet.<br>Capture a label or type a brand to start.</div>`}
     </div>
-    <div class="app-cta">${n >= 3 ? cta('Start quick survey', 'feedback') : cta('Start another repair', 'home')}</div>`;
+    <div class="app-cta">${n >= 3 ? cta('Start quick survey', 'feedback') : cta('Try another one', 'try-another')}</div>`;
 }
 
 function feedbackScreen() {
@@ -1467,6 +1498,7 @@ function startScan(target, image) {
   state.scanStatus = 'ok';
   const fallback = target === 'care' ? state.careLabel : state.brandTag;
   state.scanImage = image || fallback;
+  state.scanMode = (!image || image === state.brandTag || image === state.careLabel) ? 'camera' : 'upload';
   render();
   runOCR();
 }
@@ -1582,6 +1614,9 @@ function saveRecord() {
   const rec = {
     brand: state.brand,
     item: state.item,
+    category: state.category,
+    entry: state.entry,
+    scenario: state.scenario,
     damage: damageLabel(),
     damageNote: state.damageNote,
     route,
@@ -1595,6 +1630,7 @@ function saveRecord() {
   state.sessionSaves += 1;
   persistRecords();
   try { sessionStorage.setItem('recare_v2_saves', String(state.sessionSaves)); } catch (e) {}
+  resetWorkingItem();
   state.screen = 'saved';
   render();
 }
@@ -1635,6 +1671,7 @@ function handleAction(action, data) {
       else go('home');
       return;
     case 'entry':
+      if (entryDisabled(data.entry)) return;
       state.entry = data.entry;
       state.error = '';
       render();
@@ -1694,12 +1731,7 @@ function handleAction(action, data) {
     case 'scan-care':
       startScan('care');
       return;
-    case 'upload-brand':
-      state.captureTarget = 'brand';
-      document.getElementById('upload-input')?.click();
-      return;
-    case 'upload-care':
-      state.captureTarget = 'care';
+    case 'upload-again':
       document.getElementById('upload-input')?.click();
       return;
     case 'skip-care':
@@ -1708,16 +1740,6 @@ function handleAction(action, data) {
       state.fabric = 'To confirm';
       state.care = 'To confirm';
       state.screen = 'capture';
-      render();
-      return;
-    case 'type-brand-capture':
-      state.brand = '';
-      state.item = '';
-      state.source = 'typed';
-      state.category = 'Clothing';
-      state.error = '';
-      if (!state.captureCare) { state.fabric = 'To confirm'; state.care = 'To confirm'; }
-      state.screen = 'manual';
       render();
       return;
     case 'capture-continue':
@@ -1757,6 +1779,7 @@ function handleAction(action, data) {
       state.scanned = false;
       state.scanning = false;
       state.scanImage = '';
+      state.scanMode = 'camera';
       state.ocrText = '';
       state.scanStatus = 'ok';
       state.screen = 'scan';
@@ -1943,12 +1966,13 @@ function handleAction(action, data) {
         const el = document.querySelector('input[name="' + name + '"]:checked');
         return el ? el.value : 'not answered';
       };
+      const last = state.lastRecord || state.records[0] || {};
       const fb = {
         ts: new Date().toISOString(),
-        brand: state.brand,
-        item: state.item,
-        category: state.category,
-        scenario: state.scenario,
+        brand: last.brand || state.brand,
+        item: last.item || state.item,
+        category: last.category || state.category,
+        scenario: last.scenario || state.scenario,
         saves: state.sessionSaves,
         records: state.records,
         ease: get('ease'), scan: get('scan'), clarity: get('clarity'), trust: get('trust'),
@@ -2021,6 +2045,12 @@ function handleAction(action, data) {
       clearRepairs();
       state.typedValue = '';
       setBrand('Patagonia', 'label');
+      render();
+      return;
+    case 'try-another':
+      resetWorkingItem();
+      ensureEntry();
+      state.screen = 'home';
       render();
       return;
     case 'home':
