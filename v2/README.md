@@ -36,7 +36,7 @@ The sample brand tag and care label are generated in the browser and read with r
 
 ## Manual fallback and check
 
-If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing, Footwear, or Other). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. DIY opens its steps page; the other options are marked for later.
+If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing or Footwear; Other is disabled for now). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead. DIY opens its steps page; the other options are marked for later.
 
 The capture screen is scan-only: scan the brand tag, then the care label or skip care. Upload and type are still available from the home tabs and the unreadable state. After a save, the entry used is disabled until three saves, so the next repair uses a different start; **Reset this session** re-enables all. The type field clears after each save.
 

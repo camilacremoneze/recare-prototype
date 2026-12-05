@@ -929,7 +929,7 @@ function introScreen() {
         <p><b>Mock:</b> sample labels, partner data, prices, payments, booking.</p>
         <p><b>Real:</b> OCR, saved records, feedback.</p>
       </div>
-      <p class="sub" style="margin-top:12px">Try four cases: happy path, no repair, no local shop, no price yet. Save 3 records to unlock the survey.</p>
+      <p class="sub" style="margin-top:12px">Save 3 records to unlock the survey.</p>
       <p class="fine">Have fun.</p>
     </div>
     <div class="app-cta">${cta('Start', 'intro-start')}</div>`;
@@ -1067,8 +1067,7 @@ function scanScreen() {
         <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or skip it for now.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
         ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
         <div class="stack" style="margin-top:12px">
-          <button class="option" data-action="upload-again"><span><b>Upload another photo</b><small>Choose a new photo from this device</small></span><span class="tick">›</span></button>
-          <button class="option" data-action="scan-again"><span><b>Scan again</b><small>Use the mock camera</small></span><span class="tick">›</span></button>
+          <button class="option" disabled style="opacity:.45;cursor:default"><span><b>Upload another photo</b><small>For later.</small></span><span class="tick">·</span></button>
           ${isCare
             ? `<button class="option" data-action="skip-care"><span><b>Skip for now</b><small>Add the care details later</small></span><span class="tick">›</span></button>
                <button class="option" data-action="use-demo"><span><b>Use the demo care label</b><small>Continue with the sample fabric and care</small></span><span class="tick">›</span></button>`
@@ -1136,10 +1135,10 @@ function manualScreen() {
       <div class="field">
         <label>Category</label>
         <div class="segmented" style="margin:0">
-          ${['Clothing','Footwear','Other'].map(c => `<button class="${state.category === c ? 'active' : ''}" data-action="category" data-category="${c}">${c}</button>`).join('')}
+          ${['Clothing','Footwear','Other'].map(c => `<button class="${state.category === c ? 'active' : ''}" data-action="category" data-category="${c}" ${c === 'Other' ? 'disabled' : ''}>${c}</button>`).join('')}
         </div>
       </div>
-      <p class="helper">We only offer standard repair routes for clothing and footwear. Other items get creative alternatives.</p>
+      <p class="helper">Choose Clothing or Footwear for now. Other categories are coming later.</p>
       ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
     </div>
     <div class="app-cta">${cta('Check this item', 'check-manual')}</div>`;
@@ -1843,6 +1842,7 @@ function handleAction(action, data) {
       render();
       return;
     case 'category':
+      if (data.category === 'Other') return;
       state.category = data.category;
       render();
       return;
