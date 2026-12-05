@@ -44,6 +44,8 @@ The capture screen is scan-only: scan the brand tag, then the care label or skip
 
 The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. Footwear gets shoe-specific damage options and a €10 quote adjustment; “Something else” is disabled for later.
 
+The request screen shows how the item gets there and back: drop off, courier pickup, or mail, with a short path from you to the shop and back.
+
 Records and feedback are stored in `sessionStorage`, so they stay in this tab only; another user opening the link starts fresh. **Copy my feedback** copies it; **Download feedback (JSON)** downloads the current session’s feedback. Use **Reset this session** to clear the current tab.
 
 ## What is mocked

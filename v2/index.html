@@ -477,6 +477,14 @@
   .summary .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 11px; }
   .summary .line:first-of-type { margin-top: 10px; }
   .summary .line span:last-child { font-weight: 700; text-align: right; }
+  .ship { margin-top: 14px; }
+  .ship h3 { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 7px; }
+  .ship-options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ship-options button { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 10px; font-size: 10.5px; font-weight: 700; }
+  .ship-options button.on { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; font-size: 9.5px; color: var(--muted); }
+  .path span:not(.path-arrow) { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px; }
+  .path .path-arrow { color: var(--orange); font-weight: 800; }
   .next { margin: 14px 0 0; }
   .next h3 { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
   .next ol { margin: 0; padding-left: 17px; display: grid; gap: 7px; font-size: 11px; line-height: 1.4; color: var(--muted); }
@@ -602,7 +610,7 @@
 <div class="page">
   <aside class="intro">
     <div class="brandline"><span class="dot"></span> Re:Care · Prototype v2</div>
-    <h1>From a label to a repair route.</h1>
+    <h1>From something broken to repaired.</h1>
     <p class="lede">Capture the brand tag and care label, or type a brand. We use that item everywhere — the quote, the route, and the record you keep.</p>
 
     <h2>What changed</h2>
@@ -694,6 +702,7 @@ const state = {
   damageNote: '',
   scenario: 'happy',
   route: 'brand',
+  shipping: '',
   radius: 10,
   scanning: false,
   scanned: false,
@@ -923,7 +932,7 @@ function introScreen() {
     ${header('Welcome', 'v2', false)}
     <div class="app-body">
       <span class="eyebrow">Re:Care · Prototype v2</span>
-      <h1 class="display">A repair route, from label to record.</h1>
+      <h1 class="display">A repair route, from something broken to repaired.</h1>
       <p class="sub">Re:Care turns a clothing or footwear item into a repair quote, a route, and a saved record. Start by capturing the labels, typing a brand, or uploading a photo.</p>
       <div class="intro-real">
         <p><b>Mock:</b> sample labels, partner data, prices, payments, booking.</p>
@@ -988,7 +997,7 @@ function home() {
           Drop a label photo here<br><span style="font-size:10px">JPG or PNG</span>
         </div>
         <input id="upload-input" type="file" accept="image/*" hidden>
-        <p class="helper">A label, receipt, or care tag works best. A random photo will not be readable.</p>
+        <p class="helper">Fill the frame, keep it flat, avoid glare. A random photo will not be readable.</p>
         <div style="margin-top:8px">${cta('Choose a photo', 'choose-file')}</div>
       </div>`;
   }
@@ -1060,11 +1069,11 @@ function scanScreen() {
   if (state.scanned && state.scanStatus === 'unreadable') {
     const snippet = state.ocrText ? state.ocrText.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     return `
-      ${header(isCare ? 'Care label' : 'Brand tag', '1 of 3')}
+      ${header(isUpload ? 'Upload photo' : (isCare ? 'Care label' : 'Brand tag'), '1 of 3')}
       <div class="app-body">
         <span class="pill orange" style="margin-bottom:10px">Couldn't read this label</span>
-        <h1 class="display sm">${isCare ? "We couldn't read the care label." : "We couldn't read a brand or product tag."}</h1>
-        <p class="sub">${isCare ? 'Try a close, straight photo of the care label — or enter the details yourself.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.'}</p>
+        <h1 class="display sm">${isUpload ? "We couldn't read the label." : (isCare ? "We couldn't read the care label." : "We couldn't read a brand or product tag.")}</h1>
+        <p class="sub">${isUpload ? 'Type the brand, item, and category to continue, or use the demo label.' : (isCare ? 'Try a close, straight photo of the care label — or enter the details yourself.' : 'Try a close, straight photo of the brand tag — or enter the details yourself.')}</p>
         ${snippet ? `<p class="fine">AI read: ${escape(snippet)}…</p>` : `<p class="fine">The OCR step did not find any label text.</p>`}
         <div class="stack" style="margin-top:12px">
           <button class="option" disabled style="opacity:.45;cursor:default"><span><b>Upload another photo</b><small>For later.</small></span><span class="tick">·</span></button>
@@ -1207,6 +1216,7 @@ function brandRoute() {
       <ul class="route-bullets">
         <li>${escape(timeFor('brand', state.scenario))} — we will email you when it is ready</li>
         <li>Pay after the shop confirms the quote</li>
+        <li>Mail or courier both ways</li>
         <li>1-year repair guarantee</li>
       </ul>
     </div>`;
@@ -1230,6 +1240,7 @@ function localRoute() {
         <ul class="route-bullets">
           <li>${escape(timeFor('local', state.scenario))} — the shop confirms before you pay</li>
           <li>${state.scenario === 'no-quote' ? 'Price is set after the shop sees the item' : 'Written quote before work starts'}</li>
+          <li>Drop off at the shop, or book a courier</li>
           <li>Pay in the shop or by link</li>
         </ul>
         <div class="radius">
@@ -1351,6 +1362,14 @@ function requestScreen() {
   const isQuote = scenario === 'no-quote' || state.route === 'local';
   const price = priceFor(state.route, scenario);
   const time = timeFor(state.route, scenario);
+  const shipping = state.shipping || (state.route === 'local' ? 'dropoff' : 'mail');
+  const shippingLabel = { dropoff: 'Drop off', courier: 'Courier pickup', mail: 'Mail' }[shipping] || 'Drop off';
+  const returnLabel = shipping === 'dropoff' ? 'Pick up' : 'Return delivery';
+  const shippingCopy = shipping === 'dropoff'
+    ? 'Drop it off at the shop. Pick it up when it is ready.'
+    : shipping === 'courier'
+      ? 'Book a pickup from your address. It comes back by tracked delivery.'
+      : 'Send it with a prepaid label. It comes back by tracked delivery.';
   return `
     ${header(isQuote ? 'Request quote' : 'Request sent', '')}
     <div class="app-body">
@@ -1366,10 +1385,23 @@ function requestScreen() {
         <div class="line"><span>Price</span><span>${escape(price)}</span></div>
         <div class="line"><span>Time</span><span>${escape(time)}</span></div>
         <div class="line"><span>Payment</span><span>After confirmation</span></div>
+        <div class="line"><span>Getting there</span><span>${shippingLabel}</span></div>
+        <div class="line"><span>Getting back</span><span>${returnLabel}</span></div>
+      </div>
+      <div class="ship">
+        <h3>How it gets there</h3>
+        <div class="ship-options">
+          ${[['dropoff','Drop off'],['courier','Courier pickup'],['mail','Mail']].map(([id,label]) => `<button class="${shipping === id ? 'on' : ''}" data-action="shipping" data-shipping="${id}">${label}</button>`).join('')}
+        </div>
+        <p class="fine">${shippingCopy}</p>
+      </div>
+      <div class="path">
+        <span>You</span><span class="path-arrow">→</span><span>${shippingLabel}</span><span class="path-arrow">→</span><span>Shop</span><span class="path-arrow">→</span><span>Repair</span><span class="path-arrow">→</span><span>${returnLabel}</span><span class="path-arrow">→</span><span>You</span>
       </div>
       <div class="next">
         <h3>What happens next</h3>
         <ol>
+          <li><b>Send it.</b> Drop off, book a courier, or use a prepaid mail label.</li>
           <li><b>The shop confirms.</b> You get a message with the final quote and timing.</li>
           <li><b>You approve.</b> Nothing is charged before you say yes.</li>
           <li><b>Repair and return.</b> We tell you when it is ready and how to get it back.</li>
@@ -1586,6 +1618,34 @@ function finishScan(text, source) {
   state.screen = 'scan';
   render();
 }
+function preprocessImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 1400;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h);
+        const px = data.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const v = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          const nv = Math.max(0, Math.min(255, (v - 128) * 1.35 + 128));
+          px[i] = px[i + 1] = px[i + 2] = nv;
+        }
+        ctx.putImageData(data, 0, 0);
+        resolve(c.toDataURL('image/png'));
+      } catch (e) { resolve(src); }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
 function runOCR() {
   const image = state.scanImage;
   const sample = image === state.brandTag || image === state.careLabel;
@@ -1597,7 +1657,8 @@ function runOCR() {
   let done = false;
   const timer = setTimeout(() => { if (!done) { done = true; finishScan('', fallback); } }, 9000);
   scanTimer = timer;
-  Tesseract.recognize(image, 'eng', { logger: () => {} })
+  preprocessImage(image)
+    .then(prepared => Tesseract.recognize(prepared, 'eng', { logger: () => {} }))
     .then(({ data }) => {
       if (done) return;
       done = true; clearTimeout(timer);
@@ -1951,6 +2012,18 @@ function handleAction(action, data) {
       return;
     }
     case 'scenario':
+      state.brand = 'Patagonia';
+      state.item = 'Nano Puff Jacket';
+      state.fabric = '100% recycled polyester';
+      state.care = 'Machine wash cold · Tumble dry low';
+      state.category = 'Clothing';
+      state.source = 'label';
+      state.captureBrand = true;
+      state.captureCare = true;
+      state.captureBrandOcr = true;
+      state.captureCareOcr = true;
+      state.damage = 'seam';
+      state.damageNote = '';
       state.scenario = data.scenario;
       state.route = data.scenario === 'no-repair' ? 'alternative' : 'brand';
       state.alt = '';
@@ -1958,7 +2031,12 @@ function handleAction(action, data) {
       render();
       return;
     case 'request':
+      state.shipping = state.route === 'local' ? 'dropoff' : 'mail';
       state.screen = 'request';
+      render();
+      return;
+    case 'shipping':
+      state.shipping = data.shipping;
       render();
       return;
     case 'save-record':
