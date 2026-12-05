@@ -38,9 +38,15 @@ The sample brand tag and care label are generated in the browser and read with r
 
 If a photo does not contain a readable label, choose **Enter the details**. Add the brand, item, and category (Clothing, Footwear, or Other). The next screen checks the item: clothing and footwear with a recognisable brand or item name get a repair route; anything else gets the **No standard route found** alternatives instead.
 
+## Validation and feedback
+
+The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. “Something else” damage lets the user type a description.
+
+The survey saves feedback in `localStorage`. **Copy my feedback** copies it and clears the repairs for the next participant; **Download feedback (JSON)** downloads all saved feedback. **My repairs → Clear all repairs** clears records and the three-save progress without deleting feedback.
+
 ## What is mocked
 
-The brand data is preset for four brands, and there is no live LLM, payment, or partner data. The flow, state, and saved record are real.
+The brand data is preset for four brands, and there is no live LLM, payment, or partner data. The flow, state, saved record, feedback export, and cleanup are real.
 
 ## Test
 
