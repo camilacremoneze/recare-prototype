@@ -695,6 +695,14 @@ function isKnownBrand() {
 function shippingCostFor(method) {
   return method === 'courier' ? 10 : method === 'mail' ? 5 : 0;
 }
+function withShippingTime(time, method) {
+  if (method !== 'mail') return time;
+  const m = String(time).match(/(\d+)(?:–(\d+))?\s*weeks?/i);
+  if (!m) return time;
+  const low = Number(m[1]) + 1;
+  const high = m[2] ? Number(m[2]) + 1 : null;
+  return high ? `${low}–${high} weeks` : `${low} week`;
+}
 function withShipping(price, amount) {
   if (!amount) return price;
   if (/review/i.test(price)) return price + ' + €' + amount + ' shipping';
@@ -1026,7 +1034,7 @@ function home() {
         <p>We will match the item and route.</p>
         <div class="field" style="margin-top:12px">
           <label for="brand-input">Brand</label>
-          <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
+          <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Arc'teryx, Levi's, The North Face" autocomplete="off">
         </div>
         <p class="helper">If we don’t know the brand, we’ll ask for the item.</p>
         ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
@@ -1168,7 +1176,7 @@ function typeScreen() {
       <p class="sub">Enter the brand. We will use it everywhere.</p>
       <div class="field">
         <label for="brand-input">Brand</label>
-        <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Patagonia, Arc'teryx, Levi's" autocomplete="off">
+        <input id="brand-input" value="${escape(state.typedValue)}" placeholder="e.g. Arc'teryx, Levi's, The North Face" autocomplete="off">
       </div>
       <p class="helper">If we don’t know the brand, we’ll ask for the item.</p>
       ${state.error ? `<p class="error">${escape(state.error)}</p>` : ''}
@@ -1185,7 +1193,7 @@ function manualScreen() {
       <p class="sub">${fromUpload ? 'We read this from your photo. Edit anything before continuing.' : 'If the label is unreadable, enter the basics. We will check whether it is a clothing or footwear item before offering a route.'}</p>
       <div class="field">
         <label for="manual-brand">Brand (optional)</label>
-        <input id="manual-brand" value="${escape(state.brand)}" placeholder="e.g. Patagonia, Levi's, or leave blank">
+        <input id="manual-brand" value="${escape(state.brand)}" placeholder="e.g. Arc'teryx, Levi's, or leave blank">
       </div>
       <div class="field">
         <label for="manual-item">Item</label>
@@ -1428,11 +1436,12 @@ function requestScreen() {
   const shippingCost = shippingCostFor(shipping);
   const shippingText = shippingCost ? '€' + shippingCost : 'Free';
   const total = withShipping(price, shippingCost);
+  const totalTime = withShippingTime(time, shipping);
   const shippingCopy = shipping === 'dropoff'
     ? 'Drop it off at the shop. Pick it up when it is ready. No shipping cost.'
     : shipping === 'courier'
       ? 'Book a pickup from your address. +€10 shipping. It comes back by tracked delivery.'
-      : 'Send it with a prepaid label. +€5 shipping. It comes back by tracked delivery.';
+      : 'Send it with a prepaid label. +€5 shipping and +1 week. It comes back by tracked delivery.';
   return `
     ${header(isQuote ? 'Request quote' : 'Request sent', '')}
     <div class="app-body">
@@ -1448,7 +1457,7 @@ function requestScreen() {
         <div class="line"><span>Price</span><span>${escape(price)}</span></div>
         <div class="line"><span>Shipping</span><span>${shippingText}</span></div>
         <div class="line"><span>Total</span><span>${escape(total)}</span></div>
-        <div class="line"><span>Time</span><span>${escape(time)}</span></div>
+        <div class="line"><span>Time</span><span>${escape(totalTime)}</span></div>
         <div class="line"><span>Payment</span><span>After confirmation</span></div>
         <div class="line"><span>Getting there</span><span>${shippingLabel}</span></div>
         <div class="line"><span>Getting back</span><span>${returnLabel}</span></div>
@@ -1602,6 +1611,10 @@ function startScan(target, image) {
   const fallback = target === 'care' ? state.careLabel : state.brandTag;
   state.scanImage = image || fallback;
   state.scanMode = (!image || image === state.brandTag || image === state.careLabel) ? 'camera' : 'upload';
+  if (state.scanMode === 'upload') {
+    if (target === 'care') { state.fabric = ''; state.care = ''; }
+    else { state.brand = ''; state.item = ''; }
+  }
   render();
   runOCR();
 }
@@ -1650,6 +1663,8 @@ function finishScan(text, source) {
       state.ocrText = '';
       state.scanned = false;
       if (state.scanMode === 'upload') {
+        if (target === 'brand' && !state.captureCare) { state.fabric = ''; state.care = ''; }
+        if (target === 'care' && !state.captureBrand) { state.brand = ''; state.item = ''; }
         state.source = 'label';
         state.manualReason = 'upload';
         state.screen = 'manual';
@@ -1762,7 +1777,7 @@ function saveRecord() {
     damageNote: state.damageNote,
     route,
     price: scenario === 'no-repair' ? 'Free or low cost' : withShipping(basePrice, shippingCost),
-    time: scenario === 'no-repair' ? 'Varies' : timeFor(state.route, scenario),
+    time: scenario === 'no-repair' ? 'Varies' : withShippingTime(timeFor(state.route, scenario), shipping),
     shipping,
     shippingCost,
     status: statusFor(),
@@ -1829,20 +1844,31 @@ function handleAction(action, data) {
       const input = document.getElementById('brand-input');
       const value = input ? input.value.trim() : state.typedValue;
       if (!value) { state.error = 'Enter a brand or choose one below.'; render(); return; }
-      const known = Object.values(BRANDS).some(b => b.name.toLowerCase() === value.toLowerCase());
+      const isPatagonia = value.toLowerCase() === 'patagonia';
+      const known = !isPatagonia && Object.values(BRANDS).some(b => b.name.toLowerCase() === value.toLowerCase());
       state.typedValue = value;
-      setBrand(value, 'typed');
       state.error = '';
-      if (known) {
-        state.screen = 'confirm';
-      } else {
+      if (isPatagonia) {
         state.brand = value;
         state.item = '';
-        state.fabric = 'To confirm';
-        state.care = 'To confirm';
+        state.fabric = '';
+        state.care = '';
         state.category = 'Clothing';
         state.manualReason = 'manual';
         state.screen = 'manual';
+      } else {
+        setBrand(value, 'typed');
+        if (known) {
+          state.screen = 'confirm';
+        } else {
+          state.brand = value;
+          state.item = '';
+          state.fabric = 'To confirm';
+          state.care = 'To confirm';
+          state.category = 'Clothing';
+          state.manualReason = 'manual';
+          state.screen = 'manual';
+        }
       }
       render();
       return;
