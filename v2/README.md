@@ -4,7 +4,7 @@ A higher-fidelity, mobile-first clickable prototype. It starts with two captures
 
 ## Open it
 
-Open `index.html` in any modern browser. On a desktop, use the side panel to jump between the four demo situations. On a phone, use **Try another situation** on the repair screen.
+Open `index.html` in any modern browser. The first screen explains the three ways to start and what is real versus mock; it appears once per tab, and **Reset this session** brings it back. On a desktop, use the side panel to jump between the four demo situations. On a phone, use **Try another situation** on the repair screen.
 
 ## Publish it
 

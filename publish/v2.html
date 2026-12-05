@@ -315,6 +315,15 @@
   .ai-row.ok .ai-mark { color: var(--green); }
   .ai-row.warn .ai-mark { color: var(--gold); }
   .ai-row.bad .ai-mark { color: var(--danger); }
+  .intro-row { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); }
+  .intro-row:first-of-type { border-top: 0; }
+  .intro-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-size: 10px; font-weight: 800; flex: 0 0 auto; }
+  .intro-row b { display: block; font-size: 12px; }
+  .intro-row small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; margin-top: 1px; }
+  .intro-real { border: 1px dashed var(--line); border-radius: 12px; padding: 9px 11px; margin: 10px 0 6px; background: rgba(255,255,255,.55); }
+  .intro-real p { margin: 0 0 3px; font-size: 9.5px; color: var(--muted); line-height: 1.4; }
+  .intro-real p:last-child { margin-bottom: 0; }
+  .intro-real b { color: var(--ink); }
   .ocr-badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(165,243,203,.14); color: #a5f3cb; border: 1px solid rgba(165,243,203,.35); border-radius: 999px; padding: 3px 7px; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; }
   .scanline {
     position: absolute; left: 8%; right: 8%; top: 14%; height: 2px;
@@ -794,6 +803,28 @@ function labelGraphic() {
 }
 
 /* ---------- screens ---------- */
+function introScreen() {
+  return `
+    ${header('Welcome', 'v2', false)}
+    <div class="app-body">
+      <span class="eyebrow">Re:Care · Prototype v2</span>
+      <h1 class="display">Try a repair, your way.</h1>
+      <p class="sub">Scan the brand tag and care label, type a brand, or upload a photo. Most of this is a mock — the scan and some data are simulated — but a few moments are real, and we hope it feels like the experience.</p>
+      <div class="label-pair" style="background:#13231d;border-radius:16px;padding:14px 10px;margin:10px 0">
+        <img src="${state.brandTag}" alt="Brand tag">
+        <img src="${state.careLabel}" alt="Care label">
+      </div>
+      <div class="intro-row"><span class="intro-dot">1</span><span><b>Capture the labels</b><small>Brand/product tag and care label — or type the brand.</small></span></div>
+      <div class="intro-row"><span class="intro-dot">2</span><span><b>See the route</b><small>Cost, time, payment, guarantee, and local options.</small></span></div>
+      <div class="intro-row"><span class="intro-dot">3</span><span><b>Save the record</b><small>After three saves, the quick survey unlocks.</small></span></div>
+      <div class="intro-real">
+        <p><b>Real:</b> on-device OCR, saved records, feedback export.</p>
+        <p><b>Mock:</b> partner data, prices, payments, and booking.</p>
+      </div>
+      <p class="fine">Have fun. No email needed.</p>
+    </div>
+    <div class="app-cta">${cta('Start exploring', 'intro-start')}</div>`;
+}
 function testNote() {
   const n = Math.min(state.sessionSaves, 3);
   if (n >= 3) {
@@ -1316,7 +1347,7 @@ function feedbackScreen() {
 
 function render() {
   const screens = {
-    home, scan: scanScreen, capture: captureScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
+    intro: introScreen, home, scan: scanScreen, capture: captureScreen, type: typeScreen, manual: manualScreen, check: checkScreen, confirm: confirmScreen,
     describe: describeScreen, repair: repairScreen, request: requestScreen,
     saved: savedScreen, repairs: repairsScreen, feedback: feedbackScreen
   };
@@ -1486,6 +1517,11 @@ function seedDemoRecord() {
 function handleAction(action, data) {
   switch (action) {
     case 'noop': return;
+    case 'intro-start':
+      try { sessionStorage.setItem('recare_v2_intro_seen', '1'); } catch (e) {}
+      state.screen = 'home';
+      render();
+      return;
     case 'back':
       if (state.screen === 'scan') go('capture');
       else if (state.screen === 'capture') go('home');
@@ -1856,7 +1892,8 @@ function handleAction(action, data) {
       return;
     }
     case 'restart':
-      state.screen = 'home';
+      try { sessionStorage.removeItem('recare_v2_intro_seen'); } catch (e) {}
+      state.screen = 'intro';
       state.entry = 'scan';
       state.scanned = false;
       state.scanning = false;
@@ -1885,7 +1922,11 @@ function handleAction(action, data) {
 /* ---------- hash deep links (for screenshots and pitch) ---------- */
 function applyHash() {
   const raw = location.hash.replace(/^#/, '');
-  if (!raw) { render(); return; }
+  if (!raw) {
+    state.screen = sessionStorage.getItem('recare_v2_intro_seen') === '1' ? 'home' : 'intro';
+    render();
+    return;
+  }
   const p = new URLSearchParams(raw);
   if (p.has('entry')) state.entry = p.get('entry');
   if (p.has('brand')) { setBrand(p.get('brand'), p.get('source') || 'typed'); state.typedValue = state.brand; }
