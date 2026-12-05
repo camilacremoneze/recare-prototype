@@ -539,7 +539,7 @@
       <button class="demo-btn" data-action="scenario" data-scenario="no-quote">No price yet</button>
     </div>
     <p class="foot">Mock data. The scan is simulated for the pitch; the flow and saved record are real.</p>
-    <button class="reset" data-action="restart">Reset the demo</button>
+    <button class="reset" data-action="restart">Reset this session</button>
   </aside>
 
   <main class="phone" aria-label="Re:Care prototype">
@@ -560,12 +560,32 @@ const BRANDS = {
   levis: { name: "Levi's", item: '501 Original Jeans', fabric: '100% cotton denim', care: 'Wash inside out' }
 };
 
-const DAMAGE = [
-  { id: 'seam', label: 'Seam coming apart', note: 'A stitched seam has opened.' },
-  { id: 'zip', label: 'Zip broken', note: 'A zip pull or teeth are damaged.' },
-  { id: 'tear', label: 'Tear or hole', note: 'The fabric has a rip or worn patch.' },
-  { id: 'other', label: 'Something else', note: 'Tell us what it is in a line or two.' }
-];
+const DAMAGE_BY_CATEGORY = {
+  Clothing: [
+    { id: 'seam', label: 'Seam coming apart', note: 'A stitched seam has opened.' },
+    { id: 'zip', label: 'Zip broken', note: 'A zip pull or teeth are damaged.' },
+    { id: 'tear', label: 'Tear or hole', note: 'The fabric has a rip or worn patch.' },
+    { id: 'button', label: 'Button or snap missing', note: 'A button, snap, or hook is gone.' },
+    { id: 'other', label: 'Something else', note: 'For later.', disabled: true }
+  ],
+  Footwear: [
+    { id: 'sole', label: 'Sole worn', note: 'The sole is worn through or coming off.' },
+    { id: 'stitching', label: 'Stitching loose', note: 'Stitching has opened on the upper.' },
+    { id: 'heel', label: 'Heel worn', note: 'The heel is worn down or unstable.' },
+    { id: 'waterproof', label: 'Waterproofing worn', note: 'The waterproof layer or coating is worn.' },
+    { id: 'other', label: 'Something else', note: 'For later.', disabled: true }
+  ]
+};
+function damageOptions() {
+  return DAMAGE_BY_CATEGORY[state.category === 'Footwear' ? 'Footwear' : 'Clothing'];
+}
+function ensureDamage() {
+  const opts = damageOptions();
+  if (!opts.some(d => d.id === state.damage && !d.disabled)) state.damage = opts[0].id;
+}
+function isFootwear() {
+  return state.category === 'Footwear';
+}
 
 const SCENARIOS = {
   happy: 'Happy path',
@@ -588,7 +608,6 @@ const state = {
   category: 'Clothing',
   damage: 'seam',
   damageNote: '',
-  confirmClear: false,
   scenario: 'happy',
   route: 'brand',
   radius: 10,
@@ -613,18 +632,18 @@ const state = {
   ocrText: '',
   ocrSource: 'demo',
   scanStatus: 'ok',
-  sessionSaves: (() => { try { return Number(localStorage.getItem('recare_v2_saves') || 0); } catch (e) { return 0; } })()
+  sessionSaves: (() => { try { return Number(sessionStorage.getItem('recare_v2_saves') || 0); } catch (e) { return 0; } })()
 };
 state.brandTag = makeBrandTagImage();
 state.careLabel = makeCareLabelImage();
 state.sampleLabel = state.brandTag;
 
 function loadRecords() {
-  try { return JSON.parse(localStorage.getItem('recare_v2_records') || '[]'); }
+  try { return JSON.parse(sessionStorage.getItem('recare_v2_records') || '[]'); }
   catch (e) { return []; }
 }
 function persistRecords() {
-  try { localStorage.setItem('recare_v2_records', JSON.stringify(state.records)); } catch (e) {}
+  try { sessionStorage.setItem('recare_v2_records', JSON.stringify(state.records)); } catch (e) {}
 }
 function setBrand(raw, source) {
   const key = String(raw || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -644,12 +663,13 @@ function setBrand(raw, source) {
   state.source = source;
 }
 function damageLabel() {
-  const d = DAMAGE.find(x => x.id === state.damage) || DAMAGE[0];
-  if (d.id === 'other' && state.damageNote) return 'Something else: ' + state.damageNote;
+  const opts = damageOptions();
+  const d = opts.find(x => x.id === state.damage) || opts[0];
   return d.label;
 }
 function priceFor(route, scenario) {
   if (scenario === 'no-quote') return 'Price after review';
+  if (isFootwear()) return route === 'local' ? 'From €30' : '€35–50';
   if (route === 'local') return 'From €20';
   return '€25–40';
 }
@@ -1022,20 +1042,20 @@ function confirmScreen() {
 }
 
 function describeScreen() {
-  const dm = DAMAGE.find(d => d.id === state.damage) || DAMAGE[0];
+  const opts = damageOptions();
+  const dm = opts.find(d => d.id === state.damage) || opts[0];
   return `
     ${header('Describe damage', '2 of 3')}
     <div class="app-body">
       <h1 class="display sm">What is wrong with your ${escape(state.item)}?</h1>
-      <p class="sub">Pick the closest match. A photo comes next in the real app.</p>
+      <p class="sub">${isFootwear() ? 'Pick the closest shoe problem.' : 'Pick the closest match. A photo comes next in the real app.'}</p>
       <div class="stack">
-        ${DAMAGE.map(d => `
-          <button class="option ${state.damage === d.id ? 'selected' : ''}" data-action="damage" data-damage="${d.id}">
+        ${opts.map(d => `
+          <button class="option ${state.damage === d.id ? 'selected' : ''}" data-action="damage" data-damage="${d.id}" ${d.disabled ? 'disabled' : ''} style="${d.disabled ? 'opacity:.45;cursor:default' : ''}">
             <span><b>${escape(d.label)}</b><small>${escape(d.note)}</small></span>
-            <span class="tick">✓</span>
+            <span class="tick">${d.disabled ? '·' : '✓'}</span>
           </button>`).join('')}
       </div>
-      ${state.damage === 'other' ? `<div class="field" style="margin-top:10px"><label for="damage-note">What is it?</label><textarea id="damage-note" rows="2" placeholder="e.g. the lining is torn at the pocket">${escape(state.damageNote)}</textarea></div>` : ''}
       <p class="fine">Selected: ${escape(dm.label)}</p>
     </div>
     <div class="app-cta">${cta('See repair options', 'see-repairs')}</div>`;
@@ -1144,6 +1164,7 @@ function repairScreen() {
       <div class="status ${scenario === 'no-quote' ? 'warn' : 'good'}"><span class="icon">${scenario === 'no-quote' ? '!' : '✓'}</span><span>${escape(good)}</span></div>
       ${brandRoute()}
       ${localRoute()}
+      ${isFootwear() ? '<p class="fine">Shoe repairs include a €10 handling fee.</p>' : ''}
       <p class="fine">Prices are estimates. The shop confirms before you pay. ${scenario === 'no-quote' ? 'This route starts with a quote request.' : ''}</p>`;
   }
   const ctaLabel = scenario === 'no-repair'
@@ -1244,9 +1265,6 @@ function repairsScreen() {
         ? `<button class="test-note done" data-action="feedback"><span><b>Test complete.</b> Start the quick survey.</span><span class="test-count">3 / 3</span></button>`
         : `<div class="test-note"><span>Save ${3 - n} more to unlock the quick survey.</span><span class="test-count">${n} / 3</span></div>`}
       ${records.length ? records.map(recordFor).join('') : `<div class="empty">No repairs saved yet.<br>Capture a label or type a brand to start.</div>`}
-      <div class="center" style="margin-top:12px">
-        <button class="link muted" data-action="clear-records">${state.confirmClear ? 'Tap again to clear all repairs' : 'Clear all repairs for the next participant'}</button>
-      </div>
     </div>
     <div class="app-cta">${n >= 3 ? cta('Start quick survey', 'feedback') : cta('Start another repair', 'home')}</div>`;
 }
@@ -1259,11 +1277,10 @@ function feedbackScreen() {
         <div class="thanks">
           <div class="check">✓</div>
           <h1 class="display sm">Thank you.</h1>
-          <p class="sub">Your feedback is saved on this device. Copy it and send it to the facilitator — copying also clears the repairs for the next participant.</p>
+          <p class="sub">Your feedback is saved for this session. Copy it or download the JSON for the facilitator.</p>
           <button class="cta" data-action="copy-feedback" style="margin-top:10px">Copy my feedback</button>
           <button class="cta secondary" data-action="download-feedback" style="margin-top:8px">Download feedback (JSON)</button>
           <p class="fine" id="copy-status"></p>
-          <button class="link muted" data-action="clear-records">${state.confirmClear ? 'Tap again to clear repairs' : 'Clear repairs for the next participant'}</button>
           <label class="field" style="text-align:left;margin-top:10px">
             <span style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Feedback JSON (for the facilitator)</span>
             <textarea id="feedback-json" readonly rows="4" style="font-size:9px">${escape(JSON.stringify(state.feedback, null, 2))}</textarea>
@@ -1433,9 +1450,8 @@ function clearRepairs() {
   state.records = [];
   state.sessionSaves = 0;
   state.lastRecord = null;
-  state.confirmClear = false;
   persistRecords();
-  try { localStorage.removeItem('recare_v2_saves'); } catch (e) {}
+  try { sessionStorage.removeItem('recare_v2_saves'); } catch (e) {}
 }
 function saveRecord() {
   const scenario = state.scenario;
@@ -1455,7 +1471,7 @@ function saveRecord() {
   state.records = [rec, ...state.records].slice(0, 6);
   state.sessionSaves += 1;
   persistRecords();
-  try { localStorage.setItem('recare_v2_saves', String(state.sessionSaves)); } catch (e) {}
+  try { sessionStorage.setItem('recare_v2_saves', String(state.sessionSaves)); } catch (e) {}
   state.screen = 'saved';
   render();
 }
@@ -1637,6 +1653,7 @@ function handleAction(action, data) {
     }
     case 'confirm-continue':
       if (isRepairable()) {
+        ensureDamage();
         state.screen = 'describe';
       } else {
         state.screen = 'check';
@@ -1697,6 +1714,7 @@ function handleAction(action, data) {
     }
     case 'check-continue':
       if (isRepairable()) {
+        ensureDamage();
         state.screen = 'describe';
         render();
       }
@@ -1712,13 +1730,15 @@ function handleAction(action, data) {
       state.alt = '';
       saveRecord();
       return;
-    case 'damage':
+    case 'damage': {
+      const opt = damageOptions().find(d => d.id === data.damage);
+      if (!opt || opt.disabled) return;
       state.damage = data.damage;
       render();
       return;
+    }
     case 'see-repairs': {
-      const note = document.getElementById('damage-note');
-      if (note) state.damageNote = note.value.trim();
+      ensureDamage();
       state.screen = 'repair';
       state.route = state.scenario === 'no-repair' ? 'alternative' : 'brand';
       state.alt = '';
@@ -1789,9 +1809,9 @@ function handleAction(action, data) {
       };
       state.feedback = fb;
       try {
-        const all = JSON.parse(localStorage.getItem('recare_v2_feedback') || '[]');
+        const all = JSON.parse(sessionStorage.getItem('recare_v2_feedback') || '[]');
         all.push(fb);
-        localStorage.setItem('recare_v2_feedback', JSON.stringify(all));
+        sessionStorage.setItem('recare_v2_feedback', JSON.stringify(all));
       } catch (e) {}
       render();
       return;
@@ -1799,9 +1819,8 @@ function handleAction(action, data) {
     case 'copy-feedback': {
       const text = JSON.stringify(state.feedback, null, 2);
       const done = () => {
-        clearRepairs();
         const el = document.getElementById('copy-status');
-        if (el) el.textContent = 'Copied. Repairs cleared for the next participant.';
+        if (el) el.textContent = 'Copied. Send it to the facilitator.';
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => {
@@ -1814,19 +1833,9 @@ function handleAction(action, data) {
       }
       return;
     }
-    case 'clear-records':
-      if (!state.confirmClear) {
-        state.confirmClear = true;
-        render();
-        return;
-      }
-      clearRepairs();
-      state.screen = 'repairs';
-      render();
-      return;
     case 'download-feedback': {
       let all = [];
-      try { all = JSON.parse(localStorage.getItem('recare_v2_feedback') || '[]'); } catch (e) {}
+      try { all = JSON.parse(sessionStorage.getItem('recare_v2_feedback') || '[]'); } catch (e) {}
       if (!all.length && state.feedback) all = [state.feedback];
       if (!all.length) {
         const el = document.getElementById('copy-status');
@@ -1843,7 +1852,7 @@ function handleAction(action, data) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       const el = document.getElementById('copy-status');
-      if (el) el.textContent = 'Downloaded all feedback.';
+      if (el) el.textContent = 'Downloaded this session\'s feedback.';
       return;
     }
     case 'restart':
@@ -1859,6 +1868,7 @@ function handleAction(action, data) {
       state.radius = 10;
       state.damageNote = '';
       state.feedback = null;
+      try { sessionStorage.removeItem('recare_v2_feedback'); } catch (e) {}
       clearRepairs();
       state.typedValue = '';
       setBrand('Patagonia', 'label');

@@ -40,14 +40,14 @@ If a photo does not contain a readable label, choose **Enter the details**. Add 
 
 ## Validation and feedback
 
-The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. “Something else” damage lets the user type a description.
+The Check item screen shows a short AI check of the brand, item, category, and care, with a reason for each. It is a local validation layer for now, using the same inputs an LLM would; the check UI is ready to point at an LLM endpoint. Footwear gets shoe-specific damage options and a €10 quote adjustment; “Something else” is disabled for later.
 
-The survey saves feedback in `localStorage`. **Copy my feedback** copies it and clears the repairs for the next participant; **Download feedback (JSON)** downloads all saved feedback. **My repairs → Clear all repairs** clears records and the three-save progress without deleting feedback.
+Records and feedback are stored in `sessionStorage`, so they stay in this tab only; another user opening the link starts fresh. **Copy my feedback** copies it; **Download feedback (JSON)** downloads the current session’s feedback. Use **Reset this session** to clear the current tab.
 
 ## What is mocked
 
-The brand data is preset for four brands, and there is no live LLM, payment, or partner data. The flow, state, saved record, feedback export, and cleanup are real.
+The brand data is preset for four brands, and there is no live LLM, payment, or partner data. The flow, state, saved record, feedback export, and session-scoped storage are real.
 
 ## Test
 
-Five short sessions, about 10–15 minutes each. Each person captures the brand tag and care label (or skips care), saves three records (for example, a happy path, a no-repair alternative, and a local or no-quote route), then completes the in-app survey. The survey unlocks after the third save; use **Reset the demo** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.
+Five short sessions, about 10–15 minutes each. Each person captures the brand tag and care label (or skips care), saves three records (for example, a happy path, a no-repair alternative, and a local or no-quote route), then completes the in-app survey. The survey unlocks after the third save; use **Reset this session** before each session. The test kit is on the Desktop as `ReCare_v2_Test_Kit.docx`.
